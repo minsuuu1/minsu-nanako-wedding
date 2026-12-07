@@ -326,9 +326,80 @@ a:focus-visible {
   transform: rotate(3deg);
 }
 .layer svg {
-  width: 150px;
+  width: clamp(150px, 52vw, 210px);
+  max-height: 30svh; /* 낮은 화면에서는 작게 */
   height: auto;
   overflow: visible;
+}
+/* 신랑·신부 일러스트 색 */
+.fig :is(path, circle, ellipse, rect) {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.fig .skin {
+  fill: #f7d7be;
+}
+.fig .suit {
+  fill: #24201d;
+}
+.fig .shoe,
+.fig .tie {
+  fill: #111;
+}
+.fig .shirt {
+  fill: #fff;
+}
+.fig .lapel {
+  fill: none;
+  stroke: #6b645a;
+  stroke-width: 1.2;
+}
+.fig .hair {
+  fill: #2a2420;
+}
+.fig .hair2 {
+  fill: #5b3b2b;
+}
+.fig .dress {
+  fill: #fffdf8;
+}
+.fig .fold {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1.2;
+}
+.fig .veil {
+  fill: rgba(255, 255, 255, 0.7);
+  stroke-width: 1.2;
+}
+.fig .eye {
+  fill: var(--ink);
+  stroke: none;
+}
+.fig .cheek {
+  fill: #f4a7a0;
+  opacity: 0.75;
+  stroke: none;
+}
+.fig .line {
+  fill: none;
+}
+.fig .leaf {
+  fill: #8fb77e;
+}
+.fig .wrap {
+  fill: #bfd9ee;
+}
+.fig .ribbon {
+  fill: none;
+  stroke: #9cc2e0;
+  stroke-width: 3;
+}
+.fig .fcen {
+  fill: #f2c14e;
+  stroke: none;
 }
 .msg p {
   max-width: 460px;

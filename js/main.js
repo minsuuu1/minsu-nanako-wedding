@@ -182,60 +182,61 @@ document.getElementById("prev").onclick = () =>
 document.getElementById("next").onclick = () =>
   rail.scrollBy({ left: rail.clientWidth * 0.7, behavior: "smooth" });
 
-/* ===== 6. BGM (샘플: 브라우저가 직접 만드는 부드러운 화음. 나중에 실제 음원으로 교체 가능) ===== */
+/* ===== 6. BGM (배경 음악) =====
+   MUSIC.src 가 비어 있으면 js/music.js 의 재즈 발라드를 브라우저가 직접 연주하고,
+   음원 파일 주소가 있으면 그 파일을 반복 재생합니다. */
 const mb = document.getElementById("music");
-let ac,
-  lp,
-  tm,
-  nx = 0,
-  st = 0,
-  on = false;
-const CH = [
-    [261.63, 329.63, 392],
-    [220, 261.63, 329.63],
-    [174.61, 220, 261.63],
-    [196, 246.94, 293.66],
-  ],
-  PT = [0, 1, 2, 1, 2, 1, 2, 1];
-function nt(f, t, d, v) {
-  const o = ac.createOscillator(),
-    g = ac.createGain();
-  o.type = "triangle";
-  o.frequency.value = f;
-  g.gain.setValueAtTime(0, t);
-  g.gain.linearRampToValueAtTime(v, t + 0.04);
-  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(g).connect(lp);
-  o.start(t);
-  o.stop(t + d + 0.05);
-}
-function sch() {
-  while (nx < ac.currentTime + 0.6) {
-    const c = CH[Math.floor(st / 8) % 4];
-    nt(c[PT[st % 8]] * 2, nx, 1.3, 0.09);
-    if (st % 8 === 0) nt(c[0] / 2, nx, 3, 0.14);
-    nx += 0.375;
-    st++;
+let musicOn = false;
+let audioEl, ac, jazz, outGain, timer;
+
+function musicStart() {
+  if (MUSIC.src) {
+    if (!audioEl) {
+      audioEl = new Audio(MUSIC.src);
+      audioEl.loop = true;
+      audioEl.volume = MUSIC.volume;
+    }
+    audioEl.play().catch(() => setMusic(false));
+    return;
   }
-}
-mb.addEventListener("click", () => {
   if (!ac) {
     ac = new (window.AudioContext || window.webkitAudioContext)();
-    const m = ac.createGain();
-    m.gain.value = 0.6;
-    lp = ac.createBiquadFilter();
-    lp.type = "lowpass";
-    lp.frequency.value = 1700;
-    lp.connect(m).connect(ac.destination);
+    outGain = ac.createGain();
+    outGain.connect(ac.destination);
+    jazz = createJazz(ac, outGain);
   }
-  on = !on;
+  ac.resume();
+  const t = ac.currentTime;
+  outGain.gain.cancelScheduledValues(t);
+  outGain.gain.setValueAtTime(0.0001, t);
+  outGain.gain.exponentialRampToValueAtTime(MUSIC.volume, t + 1.5); // 천천히 커짐
+  jazz.start(t + 0.1);
+  clearInterval(timer);
+  const tick = () => jazz.schedule(ac.currentTime + 0.6);
+  tick();
+  timer = setInterval(tick, 200);
+}
+function musicStop() {
+  if (audioEl) audioEl.pause();
+  if (!ac) return;
+  clearInterval(timer);
+  const t = ac.currentTime;
+  outGain.gain.cancelScheduledValues(t);
+  outGain.gain.setValueAtTime(Math.max(outGain.gain.value, 0.0001), t);
+  outGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); // 부드럽게 작아짐
+  setTimeout(() => {
+    if (!musicOn) ac.suspend();
+  }, 800);
+}
+function setMusic(on) {
+  musicOn = on;
   mb.setAttribute("aria-pressed", on);
-  if (on) {
-    ac.resume();
-    nx = ac.currentTime + 0.1;
-    sch();
-    tm = setInterval(sch, 200);
-  } else clearInterval(tm);
+  on ? musicStart() : musicStop();
+}
+mb.addEventListener("click", () => setMusic(!musicOn));
+// 다른 앱·탭으로 가면 자동으로 멈춤
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && musicOn) setMusic(false);
 });
 
 /* ===== 7. 스크롤 연출: 프롤로그 문장 등장, 상단 바 배경 ===== */

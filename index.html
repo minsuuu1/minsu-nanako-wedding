@@ -54,27 +54,103 @@
               <path d="M262 92Q264 102 274 104Q264 106 262 116Q260 106 250 104Q260 102 262 92Z" />
               <path d="M286 126Q287 131 292 132Q287 133 286 138Q285 133 280 132Q285 131 286 126Z" />
             </g>
-            <g class="ln" style="animation-delay: 0.3s">
-              <path d="M111 98Q112 80 126 81Q140 82 139 98" />
-              <circle cx="125" cy="100" r="14" />
-              <path d="M97 142Q97 124 111 121L125 134L139 121Q153 124 153 142L155 222H95Z" />
-              <path d="M125 134L121 144L125 176L129 144Z" fill="var(--ink)" />
-              <path d="M95 222L98 304H118L125 240L132 304H152L155 222" />
-              <path d="M153 148L158 202" />
-            </g>
-            <g class="ln" style="animation-delay: 1s">
-              <path d="M186 100Q187 82 201 83Q214 84 214 100" />
-              <circle cx="200" cy="102" r="14" />
-              <circle cx="212" cy="80" r="7" />
-              <path d="M186 106Q172 150 174 212" />
-              <path d="M214 106Q230 150 228 216" />
-              <path d="M188 120Q200 130 212 120L216 166" />
-              <path d="M188 120L184 166" />
-              <path d="M184 166L158 306H246L216 166" />
-              <path d="M184 166Q200 172 216 166" />
-              <path d="M158 202L176 196" />
-              <circle cx="182" cy="188" r="9" fill="#F2BCC8" />
-              <path d="M182 197L178 218" />
+            <!-- 신랑·신부 일러스트 (색과 모양은 css/style.css 의 .fig 부분) -->
+            <g transform="translate(18 58)">
+              <!-- 신랑: 검은 정장 -->
+              <g class="fig up" style="animation-delay: 0.3s">
+                <rect class="skin" x="94" y="86" width="12" height="14" />
+                <path class="suit" d="M70 186L72 246H96L100 204L104 246H128L130 186Z" />
+                <ellipse class="shoe" cx="83" cy="248" rx="15" ry="5.5" />
+                <ellipse class="shoe" cx="117" cy="248" rx="15" ry="5.5" />
+                <path class="suit" d="M73 110Q62 146 66 178H77Q77 148 84 124Z" />
+                <circle class="skin" cx="71.5" cy="182" r="6" />
+                <path
+                  class="suit"
+                  d="M72 112Q74 100 88 97L100 106L112 97Q126 100 128 112L131 192H69Z"
+                />
+                <path class="shirt" d="M89 98L100 106L111 98L100 132Z" />
+                <path
+                  class="tie"
+                  d="M97.5 106H102.5L101.5 111L103.5 128L100 133L96.5 128L98.5 111Z"
+                />
+                <path class="lapel" d="M89 98L95 128M111 98L105 128" />
+                <path class="suit" d="M126 110Q140 138 140 164L130 166Q128 142 118 126Z" />
+                <circle class="skin" cx="135" cy="168" r="6" />
+                <circle class="skin" cx="75" cy="70" r="5" />
+                <circle class="skin" cx="125" cy="70" r="5" />
+                <circle class="skin" cx="100" cy="66" r="25" />
+                <path
+                  class="hair"
+                  d="M75 64Q74 39 100 39Q126 39 125 64Q121 52 108 53Q100 48 90 52Q80 54 75 64Z"
+                />
+                <circle class="eye" cx="91" cy="70" r="2.4" />
+                <circle class="eye" cx="109" cy="70" r="2.4" />
+                <ellipse class="cheek" cx="85" cy="78" rx="5" ry="3" />
+                <ellipse class="cheek" cx="115" cy="78" rx="5" ry="3" />
+                <path class="line" d="M95 80Q100 85 105 80" />
+              </g>
+              <!-- 신부: 흰 드레스와 베일 -->
+              <g class="fig up" style="animation-delay: 0.8s">
+                <path class="veil" d="M182 46Q218 66 215 152Q206 160 196 152Q200 100 178 60Z" />
+                <path
+                  class="hair2"
+                  d="M146 72Q144 40 170 40Q196 40 194 72L198 132Q186 140 178 130H162Q154 140 142 132Z"
+                />
+                <rect class="skin" x="165" y="86" width="10" height="16" />
+                <path
+                  class="dress"
+                  d="M155 146Q170 152 185 146Q210 196 224 247Q170 251 116 247Q130 196 155 146Z"
+                />
+                <path
+                  class="fold"
+                  d="M150 200Q147 225 145 248M190 200Q193 225 195 248M170 190V252"
+                />
+                <path class="dress" d="M153 104Q170 112 187 104L185 150Q170 154 155 150Z" />
+                <path class="skin" d="M154 106Q147 132 160 158L167 155Q157 132 162 110Z" />
+                <path class="skin" d="M186 106Q193 132 180 158L173 155Q183 132 178 110Z" />
+                <circle class="skin" cx="170" cy="66" r="24" />
+                <path
+                  class="hair2"
+                  d="M146 68Q145 42 170 42Q195 42 194 68Q186 54 173 56Q170 50 160 56Q150 58 146 68Z"
+                />
+                <circle class="dress" cx="190" cy="48" r="5" />
+                <circle class="fcen" cx="190" cy="48" r="1.8" />
+                <circle class="eye" cx="162" cy="70" r="2.4" />
+                <circle class="eye" cx="178" cy="70" r="2.4" />
+                <ellipse class="cheek" cx="156" cy="78" rx="5" ry="3" />
+                <ellipse class="cheek" cx="184" cy="78" rx="5" ry="3" />
+                <path class="line" d="M166 80Q170 84 174 80" />
+              </g>
+              <!-- 부케: 흰 꽃 -->
+              <g class="fig pop" style="animation-delay: 1.4s">
+                <path class="ribbon" d="M168 168Q164 180 160 192M172 168Q176 180 181 191" />
+                <ellipse
+                  class="leaf"
+                  cx="156"
+                  cy="156"
+                  rx="9"
+                  ry="4"
+                  transform="rotate(-30 156 156)"
+                />
+                <ellipse
+                  class="leaf"
+                  cx="184"
+                  cy="156"
+                  rx="9"
+                  ry="4"
+                  transform="rotate(30 184 156)"
+                />
+                <ellipse class="leaf" cx="170" cy="145" rx="4" ry="9" />
+                <path class="wrap" d="M165 164H175L173 172H167Z" />
+                <circle class="dress" cx="162" cy="158" r="6" />
+                <circle class="dress" cx="178" cy="158" r="6" />
+                <circle class="dress" cx="170" cy="152" r="6" />
+                <circle class="dress" cx="170" cy="163" r="6" />
+                <circle class="fcen" cx="162" cy="158" r="2" />
+                <circle class="fcen" cx="178" cy="158" r="2" />
+                <circle class="fcen" cx="170" cy="152" r="2" />
+                <circle class="fcen" cx="170" cy="163" r="2" />
+              </g>
             </g>
             <path class="ln" style="animation-delay: 1.6s" d="M58 306H270" />
             <g transform="translate(62 190)">
@@ -434,6 +510,7 @@
       &#9834;
     </button>
     <script src="js/content.js"></script>
+    <script src="js/music.js"></script>
     <script src="js/main.js"></script>
   </body>
 </html>
