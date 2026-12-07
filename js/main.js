@@ -11,8 +11,10 @@ const WEEKDAYS = {
 };
 const weekdayIndex = new Date(Date.UTC(WEDDING.year, WEDDING.month - 1, WEDDING.day)).getUTCDay();
 
-function fill(text, l) {
+// extra: 그 자리에서만 쓰는 값 (예: 인원 수 {a}, {k})
+function fill(text, l, extra) {
   const v = {
+    ...extra,
     year: WEDDING.year,
     month: WEDDING.month,
     day: WEDDING.day,
@@ -95,13 +97,20 @@ function setLang(l) {
   document.documentElement.lang = l;
   document.title = fill("MINSU & NANAKO — {date}", l);
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.textContent = fill(L[el.dataset.i18n] || "", l);
+    el.textContent = fill(
+      L[el.dataset.i18n] || "",
+      l,
+      el.dataset.vars && JSON.parse(el.dataset.vars),
+    );
   });
   document.querySelectorAll("[data-fill]").forEach((el) => {
     el.textContent = fill(el.dataset.fill, l);
   });
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
     el.setAttribute("aria-label", L[el.dataset.i18nAria] || el.getAttribute("aria-label"));
+  });
+  document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
+    el.placeholder = L[el.dataset.i18nPh] || "";
   });
   document.querySelectorAll("[data-slide]").forEach((el) => {
     el.textContent = SLIDES[el.dataset.slide][l] || "";
@@ -253,48 +262,296 @@ addEventListener("resize", onScroll);
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-/* ===== 8. RSVP =====
-   RSVP_ENDPOINT: 회신을 저장할 주소 (다음 단계에서 연결).
-   비어 있는 동안에는 완료 화면에 "아직 저장되지 않음" 안내가 함께 표시됩니다. */
-const RSVP_ENDPOINT = "";
-async function sendRSVP(d) {
-  if (!RSVP_ENDPOINT) return false;
+/* ===== 8. 공통: 저장 서버(Google Apps Script)와 통신 ===== */
+const API = (CONNECT.endpoint || "").trim(); // 비어 있으면 "준비 중" 모드
+const inviteCode = (new URLSearchParams(location.search).get("g") || "").slice(0, 30); // 개인 링크용 (선택)
+
+// 보내기: { ok: true } 를 받으면 성공
+async function apiPost(payload) {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20000);
   try {
-    const r = await fetch(RSVP_ENDPOINT, {
+    // 본문을 문자열로 보내면 text/plain 으로 전송되어 Apps Script 와 바로 통신 가능
+    const r = await fetch(API, {
       method: "POST",
-      headers: { "Content-Type": "application/json", Accept: "application/json" },
-      body: JSON.stringify({
-        name: d.name,
-        attendance: d.attend === "yes" ? "出席 / 참석" : "欠席 / 불참",
-        message: d.message,
-      }),
+      body: JSON.stringify(payload),
+      signal: ctrl.signal,
     });
-    return r.ok;
+    const j = await r.json();
+    return !!(j && j.ok === true);
   } catch (e) {
     return false;
+  } finally {
+    clearTimeout(timer);
   }
 }
-document.getElementById("rsvpForm").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  const f = e.target,
-    err = document.getElementById("err");
-  const data = {
-    name: f.name.value.trim(),
-    attend: f.attend.value || "",
-    message: f.message.value.trim(),
-  };
-  if (!data.name) {
-    err.textContent = T[lang].err_name;
-    return;
+
+// 안내·오류 문구 표시 (언어를 바꿔도 따라 바뀌도록 키로 기억)
+function say(el, key, extra) {
+  if (key) {
+    el.dataset.i18n = key;
+    if (extra) el.dataset.vars = JSON.stringify(extra);
+    else delete el.dataset.vars;
+    el.textContent = fill(T[lang][key] || "", lang, extra);
+  } else {
+    delete el.dataset.i18n;
+    delete el.dataset.vars;
+    el.textContent = "";
   }
-  if (!data.attend) {
-    err.textContent = T[lang].err_att;
-    return;
+}
+
+const today = () => {
+  const d = new Date();
+  return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate());
+};
+
+/* ===== 9. 마음 전하실 곳 (한국어 전용, 계좌 복사) ===== */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (_) {}
+    ta.remove();
+    return ok;
   }
-  err.textContent = "";
-  f.querySelector(".btn").disabled = true;
-  const sent = await sendRSVP(data);
-  f.style.display = "none";
-  document.getElementById("thanks").style.display = "block";
-  document.getElementById("thnote").hidden = sent;
+}
+const accountsEl = document.getElementById("accounts");
+ACCOUNTS.forEach((group) => {
+  const det = document.createElement("details");
+  det.className = "acct";
+  const sum = document.createElement("summary");
+  sum.textContent = group.title;
+  const ul = document.createElement("ul");
+  group.items.forEach((it) => {
+    const li = document.createElement("li");
+    const info = document.createElement("div");
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = it.who || "";
+    const num = document.createElement("span");
+    num.className = "num";
+    if (it.number) num.textContent = [it.bank, it.number].filter(Boolean).join(" ");
+    else say(num, "gift_tbd");
+    info.append(who, num);
+    if (it.holder) {
+      const h = document.createElement("span");
+      h.className = "who";
+      h.textContent = "예금주 " + it.holder;
+      info.append(h);
+    }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy";
+    say(btn, "gift_copy");
+    btn.disabled = !it.number;
+    btn.addEventListener("click", async () => {
+      if (await copyText([it.bank, it.number].filter(Boolean).join(" "))) {
+        say(btn, "gift_copied");
+        setTimeout(() => say(btn, "gift_copy"), 1800);
+      }
+    });
+    li.append(info, btn);
+    ul.appendChild(li);
+  });
+  det.append(sum, ul);
+  accountsEl.appendChild(det);
 });
+
+/* ===== 10. RSVP (참석 여부 회신) ===== */
+const form = document.getElementById("rsvpForm"),
+  err = document.getElementById("err"),
+  sendBtn = form.querySelector('button[type="submit"]'),
+  ifYes = document.getElementById("ifYes"),
+  compBox = document.getElementById("compBox"),
+  thanks = document.getElementById("thanks");
+const counts = { adults: 1, kids: 0 };
+const LIMITS = { adults: [1, 10], kids: [0, 10] }; // [최소, 최대]
+const val = (n) => ((form.elements[n] && form.elements[n].value) || "").trim();
+
+function renderCounts() {
+  for (const k in counts) {
+    document.getElementById(k).textContent = counts[k];
+    form.querySelectorAll('.stepper button[data-target="' + k + '"]').forEach((b) => {
+      const next = counts[k] + Number(b.dataset.step);
+      b.disabled = next < LIMITS[k][0] || next > LIMITS[k][1];
+    });
+  }
+  compBox.hidden = counts.adults + counts.kids <= 1; // 2명 이상일 때만 동행자 이름 칸
+}
+form.querySelectorAll(".stepper button").forEach((b) =>
+  b.addEventListener("click", () => {
+    const k = b.dataset.target;
+    counts[k] = Math.min(LIMITS[k][1], Math.max(LIMITS[k][0], counts[k] + Number(b.dataset.step)));
+    renderCounts();
+  }),
+);
+form.addEventListener("change", (e) => {
+  if (e.target.name === "attend") ifYes.hidden = val("attend") !== "yes";
+});
+renderCounts();
+
+function showThanks(d, saved) {
+  say(document.getElementById("thp"), d.attend === "yes" ? "th_p_yes" : "th_p_no");
+  // 보낸 내용 요약
+  const dl = document.getElementById("sum");
+  dl.replaceChildren();
+  const row = (labelKey, valueKey, extra) => {
+    const dt = document.createElement("dt");
+    const dd = document.createElement("dd");
+    say(dt, labelKey);
+    say(dd, valueKey, extra);
+    dl.append(dt, dd);
+  };
+  row("sum_side", d.side === "groom" ? "side_g" : "side_b");
+  row("f_att", d.attend);
+  if (d.attend === "yes") row("sum_people", "sum_people_v", { a: d.adults, k: d.kids });
+  document.getElementById("thnote").hidden = saved;
+  form.hidden = true;
+  thanks.style.display = "block";
+  document.getElementById("rsvp").scrollIntoView({ behavior: "smooth" });
+  thanks.focus({ preventScroll: true });
+}
+document.getElementById("again").addEventListener("click", () => {
+  thanks.style.display = "none";
+  form.hidden = false; // 입력했던 내용은 그대로 남아 있어 고쳐서 다시 보낼 수 있음
+  document.getElementById("rsvp").scrollIntoView({ behavior: "smooth" });
+});
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (sendBtn.disabled) return;
+  const attend = val("attend");
+  const yes = attend === "yes";
+  const data = {
+    type: "rsvp",
+    name: val("name"),
+    side: val("side"),
+    attend,
+    adults: yes ? counts.adults : 0,
+    kids: yes ? counts.kids : 0,
+    companions: yes && !compBox.hidden ? val("companions") : "",
+    diet: yes ? val("diet") : "",
+    contact: val("contact"),
+    message: val("message"),
+    invite: inviteCode,
+    lang,
+    website: val("website"), // 스팸 방지용 (사람은 비워 둠)
+  };
+  const problem = !data.name
+    ? ["err_name", "nm"]
+    : !data.side
+      ? ["err_side", null]
+      : !attend
+        ? ["err_att", null]
+        : yes && data.adults + data.kids < 1
+          ? ["err_count", null]
+          : null;
+  if (problem) {
+    say(err, problem[0]);
+    if (problem[1]) document.getElementById(problem[1]).focus();
+    return;
+  }
+  say(err, "");
+  sendBtn.disabled = true;
+  say(sendBtn, "sending");
+  const saved = API ? await apiPost(data) : false;
+  sendBtn.disabled = false;
+  say(sendBtn, "send");
+  if (API && !saved) {
+    say(err, "err_send"); // 실패하면 입력 내용을 지우지 않고 다시 시도할 수 있게
+    return;
+  }
+  showThanks(data, saved);
+});
+
+/* ===== 11. 방명록 (익명, 두 언어 공용) ===== */
+const gbForm = document.getElementById("gbForm"),
+  gbText = document.getElementById("gbText"),
+  gbCount = document.getElementById("gbCount"),
+  gbErr = document.getElementById("gbErr"),
+  gbList = document.getElementById("gbList"),
+  gbMore = document.getElementById("gbMore"),
+  gbBtn = gbForm.querySelector('button[type="submit"]');
+const GB_PAGE = 10; // 한 번에 보여줄 개수
+let gbEntries = [],
+  gbShown = GB_PAGE;
+
+function renderGuestbook() {
+  gbList.replaceChildren();
+  if (!gbEntries.length) {
+    const li = document.createElement("li");
+    li.className = "empty-msg";
+    say(li, "gb_empty");
+    gbList.appendChild(li);
+  }
+  gbEntries.slice(0, gbShown).forEach((en) => {
+    const li = document.createElement("li");
+    const p = document.createElement("p");
+    p.textContent = en.t; // 글자 그대로 표시 (HTML로 해석하지 않음)
+    const time = document.createElement("time");
+    time.textContent = en.d || "";
+    li.append(p, time);
+    gbList.appendChild(li);
+  });
+  gbMore.hidden = gbEntries.length <= gbShown;
+}
+async function loadGuestbook() {
+  if (!API) return renderGuestbook();
+  try {
+    const r = await fetch(API + (API.includes("?") ? "&" : "?") + "action=guestbook");
+    const j = await r.json();
+    if (!j || !j.ok) throw new Error("bad response");
+    gbEntries = Array.isArray(j.entries) ? j.entries : [];
+    renderGuestbook();
+  } catch (e) {
+    const li = document.createElement("li");
+    li.className = "empty-msg";
+    say(li, "gb_err_load");
+    gbList.replaceChildren(li);
+  }
+}
+gbText.addEventListener("input", () => (gbCount.textContent = gbText.value.length));
+gbMore.addEventListener("click", () => {
+  gbShown += GB_PAGE;
+  renderGuestbook();
+});
+gbForm.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  if (gbBtn.disabled) return;
+  const text = gbText.value.trim();
+  gbErr.classList.remove("ok");
+  if (!text) {
+    say(gbErr, "gb_err_empty");
+    gbText.focus();
+    return;
+  }
+  gbBtn.disabled = true;
+  say(gbBtn, "sending");
+  const saved = API
+    ? await apiPost({ type: "guestbook", text, lang, website: gbForm.elements.website.value })
+    : false;
+  gbBtn.disabled = false;
+  say(gbBtn, "gb_send");
+  if (API && !saved) {
+    say(gbErr, "err_send");
+    return;
+  }
+  gbEntries.unshift({ t: text, d: today() });
+  gbShown = Math.max(gbShown, GB_PAGE);
+  renderGuestbook();
+  gbText.value = "";
+  gbCount.textContent = "0";
+  gbErr.classList.add("ok");
+  say(gbErr, saved ? "gb_done" : "gb_test");
+});
+loadGuestbook();

@@ -237,6 +237,16 @@
           <div class="note" data-i18n="g_note"></div>
         </section>
 
+        <!-- GIFT (한국어 화면에만 표시 / 계좌 정보는 js/content.js 의 ACCOUNTS) -->
+        <section id="gift" class="ko-only">
+          <div class="sec-h">
+            <h2>Gift</h2>
+            <small data-i18n="s_gift"></small>
+          </div>
+          <p data-i18n="gift_lead"></p>
+          <div id="accounts"></div>
+        </section>
+
         <!-- RSVP -->
         <section id="rsvp">
           <div class="sec-h">
@@ -246,26 +256,147 @@
           <p data-i18n="rsvp_lead"></p>
           <form id="rsvpForm" novalidate>
             <label class="f" for="nm" data-i18n="f_name"></label>
-            <input type="text" id="nm" name="name" autocomplete="name" />
-            <label class="f" data-i18n="f_att"></label>
-            <div class="choice">
-              <label
-                ><input type="radio" name="attend" value="yes" /><span data-i18n="yes"></span
-              ></label>
-              <label
-                ><input type="radio" name="attend" value="no" /><span data-i18n="no"></span
-              ></label>
+            <input type="text" id="nm" name="name" autocomplete="name" maxlength="50" />
+            <p class="fhint" data-i18n="f_name_hint"></p>
+
+            <fieldset class="fs">
+              <legend class="f" data-i18n="f_side"></legend>
+              <div class="choice">
+                <label
+                  ><input type="radio" name="side" value="groom" /><span data-i18n="side_g"></span
+                ></label>
+                <label
+                  ><input type="radio" name="side" value="bride" /><span data-i18n="side_b"></span
+                ></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="fs">
+              <legend class="f" data-i18n="f_att"></legend>
+              <div class="choice">
+                <label
+                  ><input type="radio" name="attend" value="yes" /><span data-i18n="yes"></span
+                ></label>
+                <label
+                  ><input type="radio" name="attend" value="no" /><span data-i18n="no"></span
+                ></label>
+              </div>
+            </fieldset>
+
+            <!-- "출석"을 골랐을 때만 표시 -->
+            <div id="ifYes" hidden>
+              <div class="counts">
+                <div>
+                  <span class="f" id="lbAdults" data-i18n="f_adults"></span>
+                  <div class="stepper" role="group" aria-labelledby="lbAdults">
+                    <button
+                      type="button"
+                      data-target="adults"
+                      data-step="-1"
+                      data-i18n-aria="a_minus"
+                      aria-label="-"
+                    >
+                      −
+                    </button>
+                    <output id="adults" aria-live="polite">1</output>
+                    <button
+                      type="button"
+                      data-target="adults"
+                      data-step="1"
+                      data-i18n-aria="a_plus"
+                      aria-label="+"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <span class="f" id="lbKids" data-i18n="f_kids"></span>
+                  <div class="stepper" role="group" aria-labelledby="lbKids">
+                    <button
+                      type="button"
+                      data-target="kids"
+                      data-step="-1"
+                      data-i18n-aria="a_minus"
+                      aria-label="-"
+                    >
+                      −
+                    </button>
+                    <output id="kids" aria-live="polite">0</output>
+                    <button
+                      type="button"
+                      data-target="kids"
+                      data-step="1"
+                      data-i18n-aria="a_plus"
+                      aria-label="+"
+                    >
+                      +
+                    </button>
+                  </div>
+                </div>
+              </div>
+              <div id="compBox" hidden>
+                <label class="f" for="comp" data-i18n="f_comp"></label>
+                <textarea id="comp" name="companions" class="sm" maxlength="300"></textarea>
+                <p class="fhint" data-i18n="f_comp_hint"></p>
+              </div>
+              <label class="f" for="diet" data-i18n="f_diet"></label>
+              <input type="text" id="diet" name="diet" maxlength="300" data-i18n-ph="f_diet_ph" />
             </div>
+
+            <label class="f" for="contact" data-i18n="f_contact"></label>
+            <input type="text" id="contact" name="contact" maxlength="100" autocomplete="email" />
+            <p class="fhint" data-i18n="f_contact_hint"></p>
+
             <label class="f" for="msg" data-i18n="f_msg"></label>
-            <textarea id="msg" name="message"></textarea>
+            <textarea id="msg" name="message" maxlength="1000"></textarea>
+
+            <!-- 스팸 방지용 숨은 칸 (사람에게는 보이지 않음) -->
+            <div class="hp" aria-hidden="true">
+              <label
+                >Website <input type="text" name="website" tabindex="-1" autocomplete="off"
+              /></label>
+            </div>
             <div class="err" id="err" role="alert"></div>
             <button class="btn" type="submit" data-i18n="send"></button>
           </form>
-          <div class="thanks" id="thanks">
+          <div class="thanks" id="thanks" tabindex="-1">
             <h3 data-i18n="th_h"></h3>
-            <p id="thp" data-i18n="th_p"></p>
+            <p id="thp" data-i18n="th_p_yes"></p>
+            <dl class="sum" id="sum"></dl>
+            <p class="fhint" data-i18n="th_edit"></p>
             <p class="thanks-note" id="thnote" data-i18n="th_test" hidden></p>
+            <button type="button" class="btn ghost" id="again" data-i18n="th_again"></button>
           </div>
+        </section>
+
+        <!-- GUESTBOOK (일본어·한국어 공용, 익명) -->
+        <section id="guestbook">
+          <div class="sec-h">
+            <h2>Guestbook</h2>
+            <small data-i18n="s_gb"></small>
+          </div>
+          <p data-i18n="gb_lead"></p>
+          <form id="gbForm" novalidate>
+            <textarea
+              id="gbText"
+              maxlength="300"
+              data-i18n-ph="gb_ph"
+              data-i18n-aria="gb_label"
+              aria-label="Message"
+            ></textarea>
+            <div class="gb-count"><span id="gbCount">0</span> / 300</div>
+            <div class="hp" aria-hidden="true">
+              <label
+                >Website <input type="text" name="website" tabindex="-1" autocomplete="off"
+              /></label>
+            </div>
+            <div class="err" id="gbErr" role="alert"></div>
+            <button class="btn ghost" type="submit" data-i18n="gb_send"></button>
+          </form>
+          <p class="fhint" data-i18n="gb_notice"></p>
+          <ul class="gb-list" id="gbList"></ul>
+          <button type="button" class="more" id="gbMore" data-i18n="gb_more" hidden></button>
         </section>
       </main>
 

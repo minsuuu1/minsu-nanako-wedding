@@ -691,7 +691,10 @@ dd {
 }
 
 /* rsvp */
-label.f {
+[hidden] {
+  display: none !important;
+}
+.f {
   display: block;
   font-weight: 700;
   font-size: 14px;
@@ -773,6 +776,218 @@ textarea {
   font-size: 12px;
   color: var(--mute);
   margin: 14px 0 0;
+}
+.thanks .sum {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  gap: 4px 16px;
+  margin: 8px auto 14px;
+  text-align: left;
+}
+.thanks .sum dt {
+  margin: 0;
+}
+.thanks .sum dt {
+  white-space: nowrap;
+}
+.thanks .sum dd {
+  margin: 0;
+  font-size: 14px;
+  word-break: keep-all; /* 「0名」처럼 숫자와 단위가 갈라지지 않게 */
+}
+.thanks .btn {
+  margin-top: 18px;
+}
+
+/* 폼 보조 요소 */
+.fs {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.fs {
+  margin-top: 22px; /* legend에는 위 여백이 적용되지 않아 묶음 자체에 줌 */
+}
+.fs legend {
+  padding: 0;
+  margin: 0 0 6px;
+}
+.fhint {
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--mute);
+  margin: 6px 0 0;
+}
+::placeholder {
+  color: #a59c8e;
+  opacity: 1;
+}
+textarea.sm {
+  min-height: 72px;
+}
+.counts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+.stepper {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.stepper button {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.stepper button:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+.stepper output {
+  min-width: 1.4em;
+  text-align: center;
+  font: 800 24px var(--en);
+}
+/* 스팸 방지용 숨은 칸 */
+.hp {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.btn.ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1.5px solid var(--ink);
+}
+
+/* gift (한국어 전용) */
+:lang(ja) .ko-only {
+  display: none;
+}
+.acct {
+  border: 1.5px solid var(--ink);
+  margin-top: 10px;
+}
+.acct summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  list-style: none;
+}
+.acct summary::-webkit-details-marker {
+  display: none;
+}
+.acct summary::after {
+  content: "+";
+  font: 800 20px/1 var(--en);
+}
+.acct[open] summary::after {
+  content: "−";
+}
+.acct ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 16px 4px;
+}
+.acct li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  line-height: 1.6;
+}
+.acct .who {
+  display: block;
+  font-size: 12px;
+  color: var(--mute);
+}
+.acct .num {
+  display: block;
+  font-weight: 700;
+}
+.copy {
+  flex: none;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  font: 700 12px var(--body);
+  padding: 6px 12px;
+  cursor: pointer;
+}
+.copy:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+/* guestbook */
+.gb-count {
+  text-align: right;
+  font: 500 12px var(--en);
+  color: var(--mute);
+  margin-top: 4px;
+}
+.err.ok {
+  color: var(--ink);
+}
+.gb-list {
+  list-style: none;
+  margin: 26px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.gb-list li {
+  background: var(--sand);
+  padding: 14px 16px 10px;
+  font-size: 14px;
+}
+.gb-list p {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.gb-list time {
+  display: block;
+  text-align: right;
+  font: 500 11px var(--en);
+  color: var(--mute);
+  margin-top: 4px;
+}
+.gb-list .empty-msg {
+  background: transparent;
+  border: 1.5px dashed var(--line);
+  color: var(--mute);
+  text-align: center;
+  padding: 18px 16px;
+}
+.more {
+  display: block;
+  margin: 16px auto 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: 800 13px var(--en);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 /* ending */
