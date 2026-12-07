@@ -78,7 +78,7 @@ const ACCOUNTS = [
    Google Apps Script 배포 후 받은 "웹 앱 URL"을 붙여 넣으세요. (설치 방법: docs/rsvp-setup.md)
    비어 있으면 "준비 중" 표시로 동작하고, 아무것도 저장되지 않습니다. */
 const CONNECT = {
-  endpoint: "",
+  endpoint: "https://script.google.com/macros/s/AKfycby4mbp6Rd66KLpQxyW11lx8N0KjbJOEl2VqfZCiBlPbdDzzvncDXAWW1UxFkcAhekQw/exec",
 };
 
 /* ===== MUSIC (배경 음악) =====
