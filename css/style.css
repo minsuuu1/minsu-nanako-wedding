@@ -11,6 +11,8 @@
     "Zen Kaku Gothic New", "Noto Sans KR", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic",
     sans-serif;
   --hand: "Caveat", "Bradley Hand", cursive;
+  /* 첫 화면(프롤로그)의 스크롤 길이. 원래 값은 320 (클수록 천천히 진행) */
+  --prologue-length: 260;
   box-sizing: border-box;
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
@@ -34,6 +36,23 @@ body {
   line-height: 1.9;
   font-size: 15px;
   -webkit-font-smoothing: antialiased;
+}
+/* 한국어: 단어 중간에서 줄이 바뀌지 않게 */
+:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+/* 짧은 문장의 줄 길이를 고르게 (끝 글자 하나만 남는 줄 방지)
+   - 한국어: 띄어쓰기 기준
+   - 일본어: 문절 단위 줄바꿈을 지원하는 브라우저에서만 (미지원 브라우저는 기존 그대로) */
+:lang(ko) :is(h1, h2, h3, .lead, .msg p, .cap) {
+  text-wrap: balance;
+}
+@supports (word-break: auto-phrase) {
+  :lang(ja) :is(h1, h2, h3, .lead, .msg p, .cap) {
+    word-break: auto-phrase;
+    text-wrap: balance;
+  }
 }
 .wrap {
   max-width: 560px;
@@ -143,6 +162,7 @@ a:focus-visible {
   position: relative;
   max-width: 560px;
   margin: 0 auto;
+  height: 100vh; /* svh 미지원 브라우저용 */
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
@@ -246,12 +266,14 @@ a:focus-visible {
 
 /* intro */
 .prologue {
-  height: 320svh;
+  height: calc(var(--prologue-length) * 1vh); /* svh 미지원 브라우저용 */
+  height: calc(var(--prologue-length) * 1svh);
   position: relative;
 }
 .stage {
   position: sticky;
   top: 0;
+  height: 100vh;
   height: 100svh;
   min-height: 560px;
   overflow: hidden;
@@ -679,6 +701,7 @@ input[type="text"],
 textarea {
   width: 100%;
   font: inherit;
+  font-size: 16px; /* 16px 미만이면 iPhone이 입력 시 화면을 확대함 */
   color: var(--ink);
   background: transparent;
   border: 0;
@@ -803,18 +826,21 @@ footer {
   font: 500 12px var(--en);
   color: var(--mute);
   text-align: center;
-  padding: 0 0 40px;
+  padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 84px); /* BGM 버튼에 가리지 않게 */
 }
 @media (min-width: 760px) {
   .wrap {
     max-width: 640px;
   }
+  /* PC: 상단 바의 이름·언어 버튼을 본문 폭에 맞춤 */
   .bar {
-    padding-left: 32px;
-    padding-right: 32px;
+    padding-left: max(32px, calc(50% - 296px));
+    padding-right: max(32px, calc(50% - 296px));
   }
+  /* PC: 메인·엔딩 사진 폭을 본문(640px)과 맞춤 */
+  .hero,
   .ending .ph {
-    max-width: 560px;
+    max-width: 640px;
     margin: 0 auto;
   }
 }

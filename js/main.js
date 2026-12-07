@@ -79,7 +79,7 @@ let lang = "ja";
 function findAnchor() {
   const top = 60; // 상단 바 아래
   const els = document.querySelectorAll(
-    ".sheet section, .sheet [data-i18n], .sheet .ph, .sheet .rail, .sheet input, .sheet textarea, .sheet .btn"
+    ".sheet section, .sheet [data-i18n], .sheet .ph, .sheet .rail, .sheet input, .sheet textarea, .sheet .btn",
   );
   for (const el of els) {
     const r = el.getBoundingClientRect();
@@ -136,7 +136,14 @@ document.documentElement.classList.remove("i18n-wait");
 
 /* ===== 4. 카운트다운 (예식 시작 시각, 일본 시간 기준) ===== */
 const weddingStart = new Date(
-  WEDDING.year + "-" + pad2(WEDDING.month) + "-" + pad2(WEDDING.day) + "T" + WEDDING.ceremony + ":00+09:00"
+  WEDDING.year +
+    "-" +
+    pad2(WEDDING.month) +
+    "-" +
+    pad2(WEDDING.day) +
+    "T" +
+    WEDDING.ceremony +
+    ":00+09:00",
 );
 function tick() {
   const t = Math.max(0, Math.floor((weddingStart - Date.now()) / 1000)),

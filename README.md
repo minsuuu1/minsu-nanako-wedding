@@ -1,2 +1,23 @@
 # minsu-nanako-wedding
 A bilingual wedding invitation website for Minsu &amp; Nanako.
+
+## 파일 구성
+
+| 파일 | 내용 |
+|---|---|
+| `index.html` | 페이지 뼈대 (섹션 순서) |
+| `js/content.js` | **내용**: 결혼식 날짜·시간·링크, 사진 목록, 일본어/한국어 문구 |
+| `css/style.css` | 디자인 (색, 글꼴, 레이아웃) |
+| `js/main.js` | 동작 (언어 전환, 슬라이드, 카운트다운, RSVP) |
+| `images/` | 사진 파일 |
+
+## 자주 하는 수정
+
+- **문구 수정**: `js/content.js` 아래쪽의 `T` → `ja`(일본어) / `ko`(한국어)
+- **날짜·시간 변경**: `js/content.js` 맨 위 `WEDDING` (문구 속 `{ceremony}` 같은 표시가 자동으로 바뀜)
+- **슬라이드 사진 추가·삭제**: 사진을 `images/`에 넣고 `SLIDES`에 한 줄 추가 (삭제는 줄 삭제)
+- **메인·프로필·엔딩 사진 교체**: `PHOTOS`의 파일 이름 변경
+
+## 확인 방법
+
+`index.html`을 브라우저로 열면 바로 볼 수 있습니다.
