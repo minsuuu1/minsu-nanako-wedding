@@ -51,7 +51,7 @@ const PHOTOS = {
    한 줄 = 사진 1장. 줄을 추가·삭제하거나 순서를 바꾸면 그대로 반영됩니다.
    (images/invite.jpg 는 현재 쓰이지 않지만 나중을 위해 남겨 두었습니다) */
 const SLIDES = [
-  { src: "images/s1.jpg", ja: "夕暮れの散歩道", ko: "해 질 무렵의 산책길" },
+  { src: "images/s1.jpg", ja: "夕焼けの道を、ふたりで", ko: "해 질 무렵의 산책길" },
   { src: "images/story1.jpg", ja: "韓服を着て、ふたりで歩いた日", ko: "한복 입고 둘이 걸었던 날" },
   { src: "images/s5.jpg", ja: "手をつないで、一歩ずつ", ko: "손잡고, 한 걸음씩" },
   { src: "images/s2.jpg", ja: "光の中を、並んで歩く", ko: "빛 속을 나란히 걷다" },
@@ -82,13 +82,15 @@ const CONNECT = {
 };
 
 /* ===== MUSIC (배경 음악) =====
-   src가 비어 있으면: 브라우저가 직접 연주하는 오리지널 재즈 발라드 (js/music.js)
-   음원 파일을 쓰려면: audio/ 폴더에 넣고 src: "audio/bgm.mp3" 처럼 적기
-   ⚠ 공개 사이트이므로 사용 허가가 있는 음원만 쓰세요.
-     (유명 곡의 녹음은 대부분 저작권이 있어 그대로 쓸 수 없습니다) */
+   audio/ 폴더의 음원을 반복 재생합니다. (♪ 버튼을 눌렀을 때만 내려받아 데이터 절약)
+   현재 곡: Kevin MacLeod "Night in Venice" — CC BY 4.0 (무료, 출처 표기 조건)
+   ⚠ 곡을 바꿀 때는 사용 허가가 있는 음원만 쓰고, credit(출처 표기)도 함께 바꾸세요.
+     출처 표기가 필요 없는 곡이면 credit 을 "" 로 두면 됩니다. */
 const MUSIC = {
-  src: "",
-  volume: 0.8, // 0 ~ 1
+  src: "audio/night-in-venice.mp3",
+  volume: 0.6, // 0 ~ 1 (iPhone 은 기기 볼륨을 따름)
+  credit:
+    'Music: "Night in Venice" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>) · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>',
 };
 
 /* ===== 6. TEXT — 일본어(ja)와 한국어(ko)는 직역이 아니라 각각 자연스럽게 쓴 문장입니다.
@@ -121,7 +123,7 @@ const T = {
     site: "公式サイトを見る",
     l_access: "アクセス",
     v_access:
-      "地下鉄鶴舞線「いりなか駅」2番出口から徒歩約8分／地下鉄名城線「八事駅」から車で約5分\n名古屋駅からの送迎については確認中です。決まり次第お知らせします。",
+      "地下鉄鶴舞線「いりなか駅」2番出入口から徒歩約8分／地下鉄名城線「八事駅」から車で約5分\n名古屋駅からの送迎については確認中です。決まり次第お知らせします。",
     t1: "受付開始",
     t2: "挙式（〜{ceremonyEnd}）",
     t3: "披露宴・歓談（{partyEnd}まで）",
@@ -146,7 +148,7 @@ const T = {
     f_adults: "大人",
     f_kids: "お子さま",
     f_comp: "一緒に来られる方のお名前",
-    f_comp_hint: "代表者以外の方のお名前を書いてください。複数の場合は改行で区切ってください。",
+    f_comp_hint: "代表者以外の方のお名前を、1行におひとりずつお書きください。",
     f_diet: "アレルギー・お食事のご要望（任意）",
     f_diet_ph: "例：えび・かにアレルギー、ベジタリアン",
     f_contact: "連絡先（任意）",
@@ -158,12 +160,13 @@ const T = {
     err_side: "新郎側・新婦側のどちらかを選んでください。",
     err_att: "ご出欠を選んでください。",
     err_count: "人数を1名以上にしてください。",
-    err_send: "送信できませんでした。通信環境をご確認のうえ、もう一度お試しください。",
+    err_send: "送信できませんでした。通信環境をご確認のうえ、あらためてお試しください。",
     th_h: "ありがとうございます",
     th_p_yes: "お返事を受け取りました。当日お会いできるのを楽しみにしています。",
     th_p_no: "お返事ありがとうございます。お会いできず残念ですが、お気持ちとても嬉しいです。",
-    th_edit: "内容を変更したいときは、もう一度送信してください（最後のお返事を優先します）。",
-    th_again: "もう一度入力する",
+    th_edit:
+      "内容を修正したいときは、あらためて送信してください（いちばん新しいお返事を優先します）。",
+    th_again: "内容を修正する",
     sum_side: "区分",
     sum_people: "人数",
     sum_people_v: "大人 {a}名・お子さま {k}名",
@@ -209,8 +212,8 @@ const T = {
     a_prev: "前の写真",
     a_next: "次の写真",
     a_music: "BGM（音楽）",
-    a_minus: "人数を減らす",
-    a_plus: "人数を増やす",
+    a_minus: "人数 −1",
+    a_plus: "人数 ＋1",
   },
   ko: {
     issue: "WEDDING ISSUE — SPRING 2027",

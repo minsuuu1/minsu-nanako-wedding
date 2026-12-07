@@ -182,62 +182,55 @@ document.getElementById("prev").onclick = () =>
 document.getElementById("next").onclick = () =>
   rail.scrollBy({ left: rail.clientWidth * 0.7, behavior: "smooth" });
 
-/* ===== 6. BGM (배경 음악) =====
-   MUSIC.src 가 비어 있으면 js/music.js 의 재즈 발라드를 브라우저가 직접 연주하고,
-   음원 파일 주소가 있으면 그 파일을 반복 재생합니다. */
+/* ===== 6. BGM (배경 음악: js/content.js 의 MUSIC) ===== */
 const mb = document.getElementById("music");
-let musicOn = false;
-let audioEl, ac, jazz, outGain, timer;
+let musicOn = false,
+  audioEl,
+  fadeTimer;
 
-function musicStart() {
-  if (MUSIC.src) {
+// 소리를 서서히 키우거나 줄임 (iPhone 은 볼륨 조절을 지원하지 않아 바로 켜지고 꺼짐)
+function fadeTo(target, ms, done) {
+  clearInterval(fadeTimer);
+  const start = audioEl.volume,
+    t0 = Date.now();
+  fadeTimer = setInterval(() => {
+    const k = Math.min(1, (Date.now() - t0) / ms);
+    audioEl.volume = start + (target - start) * k;
+    if (k === 1) {
+      clearInterval(fadeTimer);
+      if (done) done();
+    }
+  }, 40);
+}
+function setMusic(on) {
+  if (!MUSIC.src) return;
+  musicOn = on;
+  mb.setAttribute("aria-pressed", on);
+  if (on) {
     if (!audioEl) {
       audioEl = new Audio(MUSIC.src);
       audioEl.loop = true;
-      audioEl.volume = MUSIC.volume;
+      audioEl.preload = "auto";
     }
-    audioEl.play().catch(() => setMusic(false));
-    return;
+    audioEl.volume = 0;
+    audioEl.play().then(
+      () => fadeTo(MUSIC.volume, 1500),
+      () => setMusic(false), // 재생 실패 시 버튼 원래대로
+    );
+  } else if (audioEl) {
+    fadeTo(0, 600, () => {
+      if (!musicOn) audioEl.pause();
+    });
   }
-  if (!ac) {
-    ac = new (window.AudioContext || window.webkitAudioContext)();
-    outGain = ac.createGain();
-    outGain.connect(ac.destination);
-    jazz = createJazz(ac, outGain);
-  }
-  ac.resume();
-  const t = ac.currentTime;
-  outGain.gain.cancelScheduledValues(t);
-  outGain.gain.setValueAtTime(0.0001, t);
-  outGain.gain.exponentialRampToValueAtTime(MUSIC.volume, t + 1.5); // 천천히 커짐
-  jazz.start(t + 0.1);
-  clearInterval(timer);
-  const tick = () => jazz.schedule(ac.currentTime + 0.6);
-  tick();
-  timer = setInterval(tick, 200);
 }
-function musicStop() {
-  if (audioEl) audioEl.pause();
-  if (!ac) return;
-  clearInterval(timer);
-  const t = ac.currentTime;
-  outGain.gain.cancelScheduledValues(t);
-  outGain.gain.setValueAtTime(Math.max(outGain.gain.value, 0.0001), t);
-  outGain.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); // 부드럽게 작아짐
-  setTimeout(() => {
-    if (!musicOn) ac.suspend();
-  }, 800);
-}
-function setMusic(on) {
-  musicOn = on;
-  mb.setAttribute("aria-pressed", on);
-  on ? musicStart() : musicStop();
-}
+mb.hidden = !MUSIC.src;
 mb.addEventListener("click", () => setMusic(!musicOn));
 // 다른 앱·탭으로 가면 자동으로 멈춤
 document.addEventListener("visibilitychange", () => {
   if (document.hidden && musicOn) setMusic(false);
 });
+// 음원 출처 표기 (라이선스 조건)
+document.getElementById("musicCredit").innerHTML = MUSIC.credit || "";
 
 /* ===== 7. 스크롤 연출: 프롤로그 문장 등장, 상단 바 배경 ===== */
 const bar = document.getElementById("bar");

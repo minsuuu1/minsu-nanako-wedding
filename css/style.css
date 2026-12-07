@@ -1114,6 +1114,15 @@ footer {
   text-align: center;
   padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 84px); /* BGM 버튼에 가리지 않게 */
 }
+footer .credit {
+  margin: 10px auto 0;
+  max-width: 30em;
+  padding: 0 24px;
+  font: 400 10px/1.6 var(--en);
+}
+footer .credit a {
+  color: inherit;
+}
 @media (min-width: 760px) {
   .wrap {
     max-width: 640px;
