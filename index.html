@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ja">
+<html lang="ja" class="i18n-wait">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -10,11 +10,18 @@
       rel="stylesheet"
     />
     <link rel="stylesheet" href="css/style.css" />
+    <!-- 문구가 채워지기 전 빈 화면이 잠깐 보이지 않도록 숨겼다가 표시 (문제가 생겨도 1.5초 뒤 무조건 표시) -->
+    <script>
+      setTimeout(function () {
+        document.documentElement.classList.remove("i18n-wait");
+      }, 1500);
+    </script>
+    <noscript><style>.i18n-wait body { visibility: visible !important; }</style></noscript>
   </head>
   <body>
     <header class="bar" id="bar">
       <span>MINSU &amp; NANAKO</span>
-      <div class="lang" role="group" aria-label="Language">
+      <div class="lang" role="group" aria-label="Language" data-i18n-aria="a_lang">
         <button type="button" data-lang="ja" aria-pressed="true">日本語</button>
         <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
       </div>
@@ -26,10 +33,10 @@
           <div class="mast" data-i18n="issue"></div>
           <h1 class="big">MINSU<br />&amp; NANAKO</h1>
           <div class="stk">
-            <span class="sticker">2027.03.01 MON</span
+            <span class="sticker" data-fill="{date} {weekdayEn}">2027.03.01 MON</span
             ><span class="sticker o" data-i18n="intro_t"></span>
           </div>
-          <svg viewBox="30 70 260 245" role="img" aria-label="Wedding illustration">
+          <svg viewBox="30 70 260 245" role="img" aria-label="Wedding illustration" data-i18n-aria="a_illust">
             <g class="ln" style="animation-delay: 1.9s">
               <circle cx="46" cy="112" r="12" />
               <circle cx="63" cy="120" r="12" />
@@ -107,7 +114,7 @@
         </div>
         <div class="hero-in">
           <div class="issue" data-i18n="issue"></div>
-          <div class="date">2027.03.01 MON</div>
+          <div class="date" data-fill="{date} {weekdayEn}">2027.03.01 MON</div>
         </div>
         <div class="scroll" aria-hidden="true"></div>
       </div>
@@ -147,9 +154,9 @@
           <div class="row">
             <div class="rail" id="rail"></div>
             <div class="ctl">
-              <button type="button" id="prev" aria-label="Previous">&lsaquo;</button
+              <button type="button" id="prev" aria-label="Previous" data-i18n-aria="a_prev">&lsaquo;</button
               ><span id="cnt">1 / 1</span
-              ><button type="button" id="next" aria-label="Next">&rsaquo;</button>
+              ><button type="button" id="next" aria-label="Next" data-i18n-aria="a_next">&rsaquo;</button>
             </div>
             <div class="hint" data-i18n="hint"></div>
             <h3 data-i18n="st1_h"></h3>
@@ -177,14 +184,16 @@
           </dl>
           <a
             class="map"
-            href="https://www.google.com/maps/search/?api=1&query=THE%20NANZAN%20HOUSE%20%E3%80%92466-0837%20%E6%84%9B%E7%9F%A5%E7%9C%8C%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E6%98%AD%E5%92%8C%E5%8C%BA%E6%B1%90%E8%A6%8B%E7%94%BA6"
+            href="#"
+            data-link="mapUrl"
             target="_blank"
             rel="noopener"
             data-i18n="map"
           ></a>
           <a
             class="map"
-            href="https://www.nanzanhouse.com/"
+            href="#"
+            data-link="siteUrl"
             target="_blank"
             rel="noopener"
             data-i18n="site"
@@ -201,11 +210,8 @@
             <h2>Guest Information</h2>
             <small data-i18n="s_guest"></small>
           </div>
-          <ul class="tl">
-            <li><b>11:30</b><span data-i18n="t1"></span></li>
-            <li><b>12:00</b><span data-i18n="t2"></span></li>
-            <li><b>12:30</b><span data-i18n="t3"></span></li>
-          </ul>
+          <!-- 일정표 내용은 js/content.js 의 WEDDING.schedule 에서 만들어집니다 -->
+          <ul class="tl" id="schedule"></ul>
           <dl>
             <dt data-i18n="l_dress"></dt>
             <dd data-i18n="v_dress"></dd>
@@ -266,13 +272,13 @@
         <div class="wrap end-in">
           <p class="lead" data-i18n="end_p"></p>
           <h2>MINSU<br />&amp; NANAKO</h2>
-          <div class="sign">2027.03.01</div>
+          <div class="sign" data-fill="{date}">2027.03.01</div>
         </div>
         <footer>Made with love</footer>
       </section>
     </div>
 
-    <button class="music" id="music" type="button" aria-pressed="false" aria-label="BGM">
+    <button class="music" id="music" type="button" aria-pressed="false" aria-label="BGM" data-i18n-aria="a_music">
       &#9834;
     </button>
     <script src="js/content.js"></script>

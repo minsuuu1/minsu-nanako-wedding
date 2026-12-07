@@ -1,10 +1,110 @@
-/* ===== 3. LANGUAGE SWITCH (instant, no reload) ===== */
+/* =====================================================================
+   main.js — 페이지의 "동작"을 담당합니다. 문구·날짜·사진은 js/content.js 에서 고치세요.
+   ===================================================================== */
+
+/* ===== 1. 결혼식 정보 → 문구 안의 {표시} 치환 ===== */
+const pad2 = (n) => String(n).padStart(2, "0");
+const WEEKDAYS = {
+  ja: ["日", "月", "火", "水", "木", "金", "土"],
+  ko: ["일", "월", "화", "수", "목", "금", "토"],
+  en: ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"],
+};
+const weekdayIndex = new Date(Date.UTC(WEDDING.year, WEDDING.month - 1, WEDDING.day)).getUTCDay();
+
+function fill(text, l) {
+  const v = {
+    year: WEDDING.year,
+    month: WEDDING.month,
+    day: WEDDING.day,
+    weekday: WEEKDAYS[l][weekdayIndex],
+    weekdayEn: WEEKDAYS.en[weekdayIndex],
+    date: WEDDING.year + "." + pad2(WEDDING.month) + "." + pad2(WEDDING.day),
+    reception: WEDDING.reception,
+    ceremony: WEDDING.ceremony,
+    ceremonyEnd: WEDDING.ceremonyEnd,
+    partyEnd: WEDDING.partyEnd,
+  };
+  return String(text).replace(/\{(\w+)\}/g, (m, k) => (k in v ? v[k] : m));
+}
+
+/* ===== 2. 내용 만들기 (일정표, 링크, 사진, 슬라이드) ===== */
+// 일정표
+const scheduleEl = document.getElementById("schedule");
+WEDDING.schedule.forEach(([time, key]) => {
+  const li = document.createElement("li");
+  const b = document.createElement("b");
+  b.dataset.fill = time;
+  const span = document.createElement("span");
+  span.dataset.i18n = key;
+  li.append(b, span);
+  scheduleEl.appendChild(li);
+});
+
+// 지도·공식 사이트 링크
+document.querySelectorAll("[data-link]").forEach((a) => {
+  a.href = WEDDING[a.dataset.link] || "#";
+});
+
+// 자리가 정해진 사진 (src가 비어 있으면 자리 표시가 남음)
+document.querySelectorAll("[data-photo]").forEach((f) => {
+  const p = PHOTOS[f.dataset.photo];
+  if (p && p.src) {
+    const img = new Image();
+    img.src = p.src;
+    img.alt = p.alt || "";
+    img.loading = "lazy";
+    if (p.pos) img.style.objectPosition = p.pos;
+    f.querySelector(".tag").remove();
+    f.prepend(img);
+  }
+});
+
+// "Our Story" 슬라이드
+const rail = document.getElementById("rail");
+SLIDES.forEach((s, i) => {
+  const d = document.createElement("div");
+  d.className = "slide";
+  d.innerHTML = '<figure class="ph"><img alt=""></figure><div class="cap"></div>';
+  const im = d.querySelector("img");
+  im.src = s.src;
+  im.alt = s.alt || "MINSU & NANAKO";
+  d.querySelector(".cap").dataset.slide = i;
+  rail.appendChild(d);
+});
+
+/* ===== 3. 언어 전환 (새로고침 없이 즉시) ===== */
 let lang = "ja";
+
+// 전환 전후로 화면 위쪽에 보이던 요소의 위치를 맞춰, 보던 곳이 밀리지 않게 함
+function findAnchor() {
+  const top = 60; // 상단 바 아래
+  const els = document.querySelectorAll(
+    ".sheet section, .sheet [data-i18n], .sheet .ph, .sheet .rail, .sheet input, .sheet textarea, .sheet .btn"
+  );
+  for (const el of els) {
+    const r = el.getBoundingClientRect();
+    if (r.height && r.top >= top) return r.top < innerHeight ? { el, top: r.top } : null;
+  }
+  return null;
+}
+
 function setLang(l) {
+  const anchor = findAnchor();
   lang = l;
+  const L = T[l];
   document.documentElement.lang = l;
+  document.title = fill("MINSU & NANAKO — {date}", l);
   document.querySelectorAll("[data-i18n]").forEach((el) => {
-    el.textContent = T[l][el.dataset.i18n] || "";
+    el.textContent = fill(L[el.dataset.i18n] || "", l);
+  });
+  document.querySelectorAll("[data-fill]").forEach((el) => {
+    el.textContent = fill(el.dataset.fill, l);
+  });
+  document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
+    el.setAttribute("aria-label", L[el.dataset.i18nAria] || el.getAttribute("aria-label"));
+  });
+  document.querySelectorAll("[data-slide]").forEach((el) => {
+    el.textContent = SLIDES[el.dataset.slide][l] || "";
   });
   document
     .querySelectorAll(".lang button")
@@ -12,7 +112,18 @@ function setLang(l) {
   try {
     localStorage.setItem("lang", l);
   } catch (e) {}
+
+  if (anchor) {
+    const dy = anchor.el.getBoundingClientRect().top - anchor.top;
+    if (Math.abs(dy) > 0.5) {
+      const html = document.documentElement;
+      html.style.scrollBehavior = "auto"; // 부드러운 스크롤 없이 즉시 보정
+      window.scrollBy(0, dy);
+      html.style.scrollBehavior = "";
+    }
+  }
 }
+
 document
   .querySelectorAll(".lang button")
   .forEach((b) => b.addEventListener("click", () => setLang(b.dataset.lang)));
@@ -21,24 +132,14 @@ try {
   saved = localStorage.getItem("lang");
 } catch (e) {}
 setLang(saved || ((navigator.language || "").startsWith("ko") ? "ko" : "ja"));
+document.documentElement.classList.remove("i18n-wait");
 
-/* ===== 4. PHOTOS render ===== */
-document.querySelectorAll("[data-photo]").forEach((f) => {
-  const p = PHOTOS[f.dataset.photo];
-  if (p && p.src) {
-    const img = new Image();
-    img.src = p.src;
-    img.alt = p.alt || "";
-    img.loading = "lazy";
-    img.style.objectPosition = p.pos;
-    f.querySelector(".tag").remove();
-    f.prepend(img);
-  }
-});
-
-/* Countdown to 2027-03-01 12:00 JST */
+/* ===== 4. 카운트다운 (예식 시작 시각, 일본 시간 기준) ===== */
+const weddingStart = new Date(
+  WEDDING.year + "-" + pad2(WEDDING.month) + "-" + pad2(WEDDING.day) + "T" + WEDDING.ceremony + ":00+09:00"
+);
 function tick() {
-  const t = Math.max(0, Math.floor((new Date("2027-03-01T12:00:00+09:00") - Date.now()) / 1000)),
+  const t = Math.max(0, Math.floor((weddingStart - Date.now()) / 1000)),
     v = {
       d: Math.floor(t / 86400),
       h: Math.floor((t % 86400) / 3600),
@@ -51,27 +152,7 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-const rail = document.getElementById("rail");
-[
-  ["s1", "c1"],
-  ["story1", "cap1"],
-  ["s5", "c5"],
-  ["s2", "c2"],
-  ["s3", "c3"],
-  ["s4", "c4"],
-].forEach(([k, c]) => {
-  const d = document.createElement("div");
-  d.className = "slide";
-  d.innerHTML = k
-    ? '<figure class="ph"><img alt=""></figure><div class="cap" data-i18n="' + c + '"></div>'
-    : '<figure class="ph empty"><span>Photo</span></figure><div class="cap">' + c + "</div>";
-  if (k) {
-    const im = d.querySelector("img");
-    im.src = PHOTOS[k].src;
-    im.alt = PHOTOS[k].alt;
-  }
-  rail.appendChild(d);
-});
+/* ===== 5. 슬라이드 넘기기 / 번호 표시 ===== */
 const cnt = document.getElementById("cnt"),
   N = rail.children.length;
 const upd = () => {
@@ -84,9 +165,8 @@ document.getElementById("prev").onclick = () =>
   rail.scrollBy({ left: -rail.clientWidth * 0.7, behavior: "smooth" });
 document.getElementById("next").onclick = () =>
   rail.scrollBy({ left: rail.clientWidth * 0.7, behavior: "smooth" });
-setLang(lang);
 
-/* ===== BGM (sample: soft chords made in the browser; swap for a real audio file later) ===== */
+/* ===== 6. BGM (샘플: 브라우저가 직접 만드는 부드러운 화음. 나중에 실제 음원으로 교체 가능) ===== */
 const mb = document.getElementById("music");
 let ac,
   lp,
@@ -142,7 +222,7 @@ mb.addEventListener("click", () => {
   } else clearInterval(tm);
 });
 
-/* ===== 5. Top bar turns solid after hero ===== */
+/* ===== 7. 스크롤 연출: 프롤로그 문장 등장, 상단 바 배경 ===== */
 const bar = document.getElementById("bar");
 const hero = document.querySelector(".hero"),
   pro = document.getElementById("prologue"),
@@ -166,9 +246,9 @@ addEventListener("resize", onScroll);
 addEventListener("scroll", onScroll, { passive: true });
 onScroll();
 
-/* ===== 6. RSVP =====
-   RSVP_ENDPOINT: the address that stores replies (set up in a later step).
-   While it is empty, the form shows the thank-you screen with a "not saved yet" note. */
+/* ===== 8. RSVP =====
+   RSVP_ENDPOINT: 회신을 저장할 주소 (다음 단계에서 연결).
+   비어 있는 동안에는 완료 화면에 "아직 저장되지 않음" 안내가 함께 표시됩니다. */
 const RSVP_ENDPOINT = "";
 async function sendRSVP(d) {
   if (!RSVP_ENDPOINT) return false;

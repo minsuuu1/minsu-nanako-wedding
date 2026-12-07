@@ -1,19 +1,64 @@
-/* ===== 1. PHOTOS: put image URLs / data URIs here. Empty = placeholder shown. ===== */
+/* =====================================================================
+   content.js — 초대장의 "내용"은 모두 이 파일에서 고칩니다.
+   (디자인은 css/style.css, 동작은 js/main.js)
+
+   1. WEDDING  결혼식 날짜·시간·링크  → 여기만 바꾸면 페이지 전체에 반영
+   2. PHOTOS   자리가 정해진 사진 (메인, 프로필, 엔딩)
+   3. SLIDES   "Our Story" 슬라이드 사진 (추가·삭제·순서 변경 자유)
+   4. T        일본어(ja) / 한국어(ko) 문구
+
+   문구 안의 {ceremony} 같은 표시는 WEDDING의 값으로 자동 치환됩니다.
+   사용할 수 있는 표시: {year} {month} {day} {weekday} {date} {weekdayEn}
+                       {reception} {ceremony} {ceremonyEnd} {partyEnd}
+   ===================================================================== */
+
+/* ===== 1. WEDDING ===== */
+const WEDDING = {
+  year: 2027,
+  month: 3,
+  day: 1, // 요일은 날짜에서 자동 계산됩니다
+  reception: "11:30", // 受付 / 접수
+  ceremony: "12:00", // 挙式 / 예식 (카운트다운 기준 시각, 일본 시간)
+  ceremonyEnd: "12:30",
+  partyEnd: "14:00",
+
+  // "Guest Information" 일정표: [시각, 문구 키(T 안의 이름)]
+  schedule: [
+    ["{reception}", "t1"],
+    ["{ceremony}", "t2"],
+    ["{ceremonyEnd}", "t3"],
+  ],
+
+  mapUrl:
+    "https://www.google.com/maps/search/?api=1&query=THE%20NANZAN%20HOUSE%20%E3%80%92466-0837%20%E6%84%9B%E7%9F%A5%E7%9C%8C%E5%90%8D%E5%8F%A4%E5%B1%8B%E5%B8%82%E6%98%AD%E5%92%8C%E5%8C%BA%E6%B1%90%E8%A6%8B%E7%94%BA6",
+  siteUrl: "https://www.nanzanhouse.com/",
+};
+
+/* ===== 2. PHOTOS (자리가 정해진 사진) =====
+   사진 파일은 images/ 폴더에 넣고 이름만 적으면 됩니다.
+   pos: 사진이 잘릴 때 보여줄 위치 ("가로% 세로%", 예: "50% 85%" = 아래쪽 위주)
+   src를 ""로 비우면 회색 자리 표시가 나타납니다. */
 const PHOTOS = {
-  s1: { src: "images/s1.jpg", alt: "MINSU & NANAKO" },
-  s2: { src: "images/s2.jpg", alt: "MINSU & NANAKO" },
-  s3: { src: "images/s3.jpg", alt: "MINSU & NANAKO" },
-  s4: { src: "images/s4.jpg", alt: "MINSU & NANAKO" },
-  s5: { src: "images/s5.jpg", alt: "MINSU & NANAKO" },
+  hero: { src: "images/hero.jpg", pos: "50% 50%", alt: "MINSU & NANAKO" },
   minsu: { src: "images/minsu.jpg", alt: "MINSU" },
   nanako: { src: "images/nanako.jpg", alt: "NANAKO" },
-  hero: { src: "images/hero.jpg", pos: "50% 50%", alt: "MINSU & NANAKO" },
-  invite: { src: "images/invite.jpg", pos: "50% 30%", alt: "NANAKO" },
-  story1: { src: "images/story1.jpg", pos: "50% 50%", alt: "MINSU & NANAKO" },
   ending: { src: "images/ending.jpg", pos: "50% 85%", alt: "MINSU & NANAKO" },
 };
 
-/* ===== 2. TEXT (JA / KO written separately, not translated word for word) ===== */
+/* ===== 3. SLIDES ("Our Story" 사진) =====
+   한 줄 = 사진 1장. 줄을 추가·삭제하거나 순서를 바꾸면 그대로 반영됩니다.
+   (images/invite.jpg 는 현재 쓰이지 않지만 나중을 위해 남겨 두었습니다) */
+const SLIDES = [
+  { src: "images/s1.jpg", ja: "夕暮れの散歩道", ko: "해 질 무렵의 산책길" },
+  { src: "images/story1.jpg", ja: "韓服を着て、ふたりで歩いた日", ko: "한복 입고 둘이 걸었던 날" },
+  { src: "images/s5.jpg", ja: "手をつないで、一歩ずつ", ko: "손잡고, 한 걸음씩" },
+  { src: "images/s2.jpg", ja: "光の中を、並んで歩く", ko: "빛 속을 나란히 걷다" },
+  { src: "images/s3.jpg", ja: "東京タワーが灯る頃", ko: "도쿄타워에 불이 켜질 때" },
+  { src: "images/s4.jpg", ja: "笑いが止まらない夜", ko: "웃음이 멈추지 않던 밤" },
+];
+
+/* ===== 4. TEXT — 일본어(ja)와 한국어(ko)는 직역이 아니라 각각 자연스럽게 쓴 문장입니다.
+   두 언어에 같은 이름(키)이 있어야 합니다. 줄바꿈은 \n ===== */
 const T = {
   ja: {
     issue: "WEDDING ISSUE — SPRING 2027",
@@ -23,24 +68,19 @@ const T = {
     s_guest: "ゲストの皆さまへ",
     s_rsvp: "ご出欠のお返事",
     ph_hero: "写真：草原を走るふたり",
-    ph_invite: "写真：ブーケを持つNANAKO",
-    ph_story1: "写真：東京タワーのふたり",
-    ph_story2: "写真：青空の草原",
     ph_end: "写真：韓服のふたり",
     inv_lead: "ふたりで過ごす時間が、いつの間にか、いちばん心地いい場所になりました。",
     inv_body:
       "日本と韓国、ちがう場所で育ったふたりが、これから一緒に歩いていくことになりました。春のはじまりの一日、大切な皆さまと笑顔で過ごせたら嬉しいです。かしこまらず、気軽に遊びに来てください。",
-    cap1: "韓服を着て、ふたりで歩いた日",
     st1_h: "出会って、少しずつ",
     st1_p:
       "ここに、ふたりの出会いのエピソードを入れます。初めて話した日のこと、最初のデートのことなど。",
-    cap2: "空がやけに広かった日",
     st2_h: "これから",
     st2_p: "ここに、プロポーズや結婚を決めた時のことを入れます。短い一言でも大丈夫です。",
     l_date: "日にち",
-    v_date: "2027年3月1日（月）",
+    v_date: "{year}年{month}月{day}日（{weekday}）",
     l_time: "時間",
-    v_time: "受付 11:30 ／ 挙式 12:00（〜12:30）／ 披露宴 〜14:00",
+    v_time: "受付 {reception} ／ 挙式 {ceremony}（〜{ceremonyEnd}）／ 披露宴 〜{partyEnd}",
     l_place: "会場",
     v_place: "THE NANZAN HOUSE（ザ ナンザンハウス）\n〒466-0837 愛知県名古屋市昭和区汐見町6番地",
     map: "Google マップで確認する",
@@ -49,9 +89,8 @@ const T = {
     v_access:
       "地下鉄鶴舞線「いりなか駅」2番出口から徒歩約8分／地下鉄名城線「八事駅」から車で約5分\n名古屋駅からの送迎については確認中です。決まり次第お知らせします。",
     t1: "受付開始",
-    t2: "挙式（〜12:30）",
-    t3_time: "挙式後",
-    t3: "披露宴・歓談（14:00まで）",
+    t2: "挙式（〜{ceremonyEnd}）",
+    t3: "披露宴・歓談（{partyEnd}まで）",
     l_dress: "服装",
     v_dress:
       "平服で大丈夫です。普段より少しだけおしゃれして来てください。韓服での参加も大歓迎です。",
@@ -84,12 +123,6 @@ const T = {
     intro_t: "結婚します",
     intro_cue: "下にスクロールして、招待状を開く",
     hint: "横にスワイプして、写真をもっと見る",
-    c1: "夕暮れの散歩道",
-    c2: "光の中を、並んで歩く",
-    c3: "東京タワーが灯る頃",
-    c4: "笑いが止まらない夜",
-    c5: "手をつないで、一歩ずつ",
-    cap3: "東京の夜、ふたりで",
     p1_role: "新郎",
     p1_nm: "チョン・ミンス",
     p1_bio: "韓国出身。ここにひとこと紹介が入ります。",
@@ -98,6 +131,12 @@ const T = {
     p2_bio: "日本出身。ここにひとこと紹介が入ります。",
     end_p:
       "遠くからでも、近くからでも、ふたりの門出を見守ってくれてありがとうございます。当日、会場でお待ちしています。",
+    // 画面には出ない、読み上げ用の説明
+    a_lang: "言語",
+    a_illust: "新郎新婦のイラスト",
+    a_prev: "前の写真",
+    a_next: "次の写真",
+    a_music: "BGM（音楽）",
   },
   ko: {
     issue: "WEDDING ISSUE — SPRING 2027",
@@ -107,24 +146,19 @@ const T = {
     s_guest: "하객 여러분께",
     s_rsvp: "참석 여부 회신",
     ph_hero: "사진: 초원을 달리는 두 사람",
-    ph_invite: "사진: 부케를 든 NANAKO",
-    ph_story1: "사진: 도쿄타워 앞 두 사람",
-    ph_story2: "사진: 푸른 하늘의 초원",
     ph_end: "사진: 한복 입은 두 사람",
     inv_lead: "함께 있는 시간이 어느새 가장 편안한 곳이 되었어요.",
     inv_body:
       "한국과 일본, 서로 다른 곳에서 자란 두 사람이 이제 같은 길을 걸어가려고 해요. 봄이 시작되는 날, 소중한 분들과 웃으며 보내고 싶습니다. 편한 마음으로 놀러 와 주세요.",
-    cap1: "한복 입고 둘이 걸었던 날",
     st1_h: "조금씩, 천천히",
     st1_p:
       "여기에 두 사람이 만난 이야기를 넣을 거예요. 처음 말을 나눈 날, 첫 데이트 같은 이야기요.",
-    cap2: "하늘이 유난히 넓었던 날",
     st2_h: "그리고 이제",
     st2_p: "여기에 프러포즈나 결혼을 결심한 순간을 넣을 거예요. 한두 줄이면 충분해요.",
     l_date: "날짜",
-    v_date: "2027년 3월 1일 (월)",
+    v_date: "{year}년 {month}월 {day}일 ({weekday})",
     l_time: "시간",
-    v_time: "접수 11:30 / 예식 12:00 (~12:30) / 피로연 ~14:00",
+    v_time: "접수 {reception} / 예식 {ceremony} (~{ceremonyEnd}) / 피로연 ~{partyEnd}",
     l_place: "장소",
     v_place:
       "THE NANZAN HOUSE (더 난잔 하우스)\n〒466-0837 아이치현 나고야시 쇼와구 시오미초 6번지",
@@ -134,9 +168,8 @@ const T = {
     v_access:
       "지하철 쓰루마이선 이리나카역 2번 출구에서 도보 약 8분 / 지하철 메이조선 야고토역에서 차로 약 5분\n나고야역에서의 송영(셔틀)은 확인 중이에요. 정해지면 알려드릴게요.",
     t1: "접수 시작",
-    t2: "예식 (~12:30)",
-    t3_time: "예식 후",
-    t3: "피로연 및 식사 (14:00까지)",
+    t2: "예식 (~{ceremonyEnd})",
+    t3: "피로연 및 식사 ({partyEnd}까지)",
     l_dress: "복장",
     v_dress: "편한 복장이면 충분해요. 평소보다 조금만 멋을 내고 오세요. 한복을 입고 오셔도 좋아요.",
     l_gift: "축하의 마음",
@@ -167,12 +200,6 @@ const T = {
     intro_t: "결혼합니다",
     intro_cue: "아래로 스크롤해서 초대장 열기",
     hint: "옆으로 넘겨서 사진 더 보기",
-    c1: "해 질 무렵의 산책길",
-    c2: "빛 속을 나란히 걷다",
-    c3: "도쿄타워에 불이 켜질 때",
-    c4: "웃음이 멈추지 않던 밤",
-    c5: "손잡고, 한 걸음씩",
-    cap3: "도쿄의 밤, 둘이서",
     p1_role: "신랑",
     p1_nm: "정민수",
     p1_bio: "한국 출신. 여기에 한 줄 소개가 들어가요.",
@@ -180,5 +207,11 @@ const T = {
     p2_nm: "나나코",
     p2_bio: "일본 출신. 여기에 한 줄 소개가 들어가요.",
     end_p: "멀리서도 가까이서도 두 사람의 시작을 응원해 주셔서 감사합니다. 당일에 뵙겠습니다.",
+    // 화면에는 보이지 않는, 화면 낭독용 설명
+    a_lang: "언어",
+    a_illust: "신랑 신부 일러스트",
+    a_prev: "이전 사진",
+    a_next: "다음 사진",
+    a_music: "배경 음악",
   },
 };

@@ -19,6 +19,10 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 56px;
 }
+/* 문구가 채워질 때까지 잠깐 숨김 (main.js 가 해제) */
+.i18n-wait body {
+  visibility: hidden;
+}
 * {
   box-sizing: border-box;
 }
