@@ -61,17 +61,22 @@ document.querySelectorAll("[data-photo]").forEach((f) => {
   }
 });
 
-// "Our Story" 슬라이드
-const rail = document.getElementById("rail");
-SLIDES.forEach((s, i) => {
-  const d = document.createElement("div");
-  d.className = "slide";
-  d.innerHTML = '<figure class="ph"><img alt=""></figure><div class="cap"></div>';
-  const im = d.querySelector("img");
-  im.src = s.src;
-  im.alt = s.alt || "MINSU & NANAKO";
-  d.querySelector(".cap").dataset.slide = i;
-  rail.appendChild(d);
+// "Gallery" 사진 (2열 액자) + 크게 보기용 사진
+const grid = document.getElementById("grid"),
+  lbRail = document.getElementById("lbRail");
+GALLERY.forEach((src, i) => {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "frame";
+  b.innerHTML = '<img alt="MINSU &amp; NANAKO" loading="lazy">';
+  b.firstChild.src = src;
+  b.onclick = () => openLightbox(i);
+  grid.appendChild(b);
+  const s = document.createElement("div");
+  s.className = "lb-slide";
+  s.innerHTML = '<img alt="MINSU &amp; NANAKO" loading="lazy">';
+  s.firstChild.src = src;
+  lbRail.appendChild(s);
 });
 
 /* ===== 3. 언어 전환 (새로고침 없이 즉시) ===== */
@@ -81,7 +86,7 @@ let lang = "ja";
 function findAnchor() {
   const top = 60; // 상단 바 아래
   const els = document.querySelectorAll(
-    ".sheet section, .sheet [data-i18n], .sheet .ph, .sheet .rail, .sheet input, .sheet textarea, .sheet .btn",
+    ".sheet section, .sheet [data-i18n], .sheet .ph, .sheet .frame, .sheet input, .sheet textarea, .sheet .btn",
   );
   for (const el of els) {
     const r = el.getBoundingClientRect();
@@ -111,9 +116,6 @@ function setLang(l) {
   });
   document.querySelectorAll("[data-i18n-ph]").forEach((el) => {
     el.placeholder = L[el.dataset.i18nPh] || "";
-  });
-  document.querySelectorAll("[data-slide]").forEach((el) => {
-    el.textContent = SLIDES[el.dataset.slide][l] || "";
   });
   document
     .querySelectorAll(".lang button")
@@ -168,19 +170,31 @@ function tick() {
 tick();
 setInterval(tick, 1000);
 
-/* ===== 5. 슬라이드 넘기기 / 번호 표시 ===== */
-const cnt = document.getElementById("cnt"),
-  N = rail.children.length;
-const upd = () => {
-  const m = rail.scrollWidth - rail.clientWidth;
-  cnt.textContent = (m > 0 ? Math.round((rail.scrollLeft / m) * (N - 1)) + 1 : 1) + " / " + N;
-};
-rail.addEventListener("scroll", upd, { passive: true });
-upd();
-document.getElementById("prev").onclick = () =>
-  rail.scrollBy({ left: -rail.clientWidth * 0.7, behavior: "smooth" });
-document.getElementById("next").onclick = () =>
-  rail.scrollBy({ left: rail.clientWidth * 0.7, behavior: "smooth" });
+/* ===== 5. 사진 크게 보기 (누르면 열리고, 옆으로 넘기기) ===== */
+const lb = document.getElementById("lb"),
+  lbCnt = document.getElementById("lbCnt"),
+  N = GALLERY.length;
+const lbIndex = () => Math.round(lbRail.scrollLeft / (lbRail.clientWidth || 1));
+const lbUpd = () => (lbCnt.textContent = Math.min(N, lbIndex() + 1) + " / " + N);
+const lbGo = (d) =>
+  lbRail.scrollTo({ left: (lbIndex() + d) * lbRail.clientWidth, behavior: "smooth" });
+function openLightbox(i) {
+  lb.showModal();
+  lbRail.scrollTo({ left: i * lbRail.clientWidth, behavior: "instant" });
+  lbUpd();
+}
+lbRail.addEventListener("scroll", lbUpd, { passive: true });
+document.getElementById("lbPrev").onclick = () => lbGo(-1);
+document.getElementById("lbNext").onclick = () => lbGo(1);
+document.getElementById("lbClose").onclick = () => lb.close();
+// 사진 바깥(어두운 부분)을 누르면 닫기
+lbRail.addEventListener("click", (e) => {
+  if (e.target.tagName !== "IMG") lb.close();
+});
+lb.addEventListener("keydown", (e) => {
+  if (e.key === "ArrowLeft") lbGo(-1);
+  if (e.key === "ArrowRight") lbGo(1);
+});
 
 /* ===== 6. BGM (배경 음악: js/content.js 의 MUSIC) ===== */
 const mb = document.getElementById("music");

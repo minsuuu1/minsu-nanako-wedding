@@ -1,11 +1,12 @@
 :root {
-  --paper: #fbf7ee;
+  /* 배경색: 표지의 "MINSU & NANAKO" 글자색과 같은 색 */
+  --paper: #fff1a8;
   color-scheme: light;
-  --sand: #e6dac4;
+  --sand: #f8e389;
   --ink: #26231f;
   --mute: #6b645a;
   --red: #d2312b;
-  --line: #cfc3ac;
+  --line: #d9c36c;
   --en: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --body:
     "Zen Kaku Gothic New", "Noto Sans KR", "Hiragino Sans", "Apple SD Gothic Neo", "Malgun Gothic",
@@ -45,11 +46,11 @@ body {
 /* 짧은 문장의 줄 길이를 고르게 (끝 글자 하나만 남는 줄 방지)
    - 한국어: 띄어쓰기 기준
    - 일본어: 문절 단위 줄바꿈을 지원하는 브라우저에서만 (미지원 브라우저는 기존 그대로) */
-:lang(ko) :is(h1, h2, h3, .lead, .msg p, .cap) {
+:lang(ko) :is(h1, h2, h3, .lead, .msg p) {
   text-wrap: balance;
 }
 @supports (word-break: auto-phrase) {
-  :lang(ja) :is(h1, h2, h3, .lead, .msg p, .cap) {
+  :lang(ja) :is(h1, h2, h3, .lead, .msg p) {
     word-break: auto-phrase;
     text-wrap: balance;
   }
@@ -149,13 +150,6 @@ a:focus-visible {
   border: 1.5px dashed var(--line);
   margin: 10px;
 }
-.cap {
-  font-family: var(--hand);
-  font-size: 20px;
-  color: var(--mute);
-  line-height: 1.3;
-  margin-top: 8px;
-}
 
 /* hero */
 .hero {
@@ -210,7 +204,7 @@ a:focus-visible {
   color: #fff;
 }
 .hero h1 {
-  color: #fff1a8;
+  color: var(--paper);
   font-size: clamp(40px, 12.5vw, 62px);
   line-height: 0.98;
   text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4);
@@ -565,13 +559,6 @@ section {
   grid-template-columns: 1fr;
   gap: 28px;
 }
-.story .row {
-  margin-bottom: 56px;
-}
-.row h3 {
-  font-size: 22px;
-  margin: 16px 0 6px;
-}
 .profiles {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -606,34 +593,6 @@ section {
   color: var(--mute);
   margin: 6px 0 0;
 }
-.rail {
-  display: flex;
-  gap: 12px;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  margin: 0 -24px;
-  padding: 0 24px;
-  scrollbar-width: thin;
-  scrollbar-color: var(--ink) var(--sand);
-  padding-bottom: 10px;
-}
-.rail::-webkit-scrollbar {
-  height: 4px;
-}
-.rail::-webkit-scrollbar-track {
-  background: var(--sand);
-}
-.rail::-webkit-scrollbar-thumb {
-  background: var(--ink);
-  border-radius: 4px;
-}
-.slide {
-  flex: 0 0 auto;
-  scroll-snap-align: center;
-}
-.slide .ph {
-  height: min(64vw, 340px);
-}
 .empty {
   aspect-ratio: 4/5;
   display: grid;
@@ -642,34 +601,122 @@ section {
   font-size: 13px;
   border: 1.5px dashed var(--line);
 }
-.ctl {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 16px;
-  margin-top: 10px;
-  font: 800 13px var(--en);
-}
-.ctl button {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
-  border: 1.5px solid var(--ink);
-  background: transparent;
-  color: var(--ink);
-  font-size: 20px;
-  line-height: 1;
-  cursor: pointer;
-}
-.slide .ph img {
-  width: auto;
-  height: 100%;
-  max-width: none;
-}
 .hint {
   font-size: 12px;
   color: var(--mute);
-  margin: 10px 0 22px;
+  margin: 14px 0 0;
+  text-align: center;
+}
+
+/* gallery: 2열 액자 (사진은 잘리지 않고 원래 비율 그대로) */
+.grid {
+  columns: 2;
+  column-gap: 12px;
+}
+.frame {
+  display: block;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 6px;
+  border: 0;
+  background: #fff;
+  box-shadow:
+    0 1px 2px rgba(38, 35, 31, 0.12),
+    0 6px 16px rgba(38, 35, 31, 0.1);
+  cursor: zoom-in;
+  break-inside: avoid;
+  transition: transform 0.25s;
+}
+.frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--sand);
+}
+@media (hover: hover) {
+  .frame:hover {
+    transform: translateY(-3px);
+  }
+}
+
+/* 크게 보기 */
+html:has(.lb[open]) {
+  overflow: hidden;
+}
+.lb {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(18, 16, 14, 0.94);
+  color: #fff;
+}
+.lb::backdrop {
+  background: transparent;
+}
+.lb[open] {
+  animation: lbIn 0.2s ease-out;
+}
+@keyframes lbIn {
+  from {
+    opacity: 0;
+  }
+}
+.lb-rail {
+  display: flex;
+  height: 100%;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.lb-rail::-webkit-scrollbar {
+  display: none;
+}
+.lb-slide {
+  flex: 0 0 100%;
+  display: grid;
+  place-items: center;
+  padding: calc(env(safe-area-inset-top, 0px) + 56px) 12px
+    calc(env(safe-area-inset-bottom, 0px) + 76px);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
+.lb-slide img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.lb-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 16px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  font: 800 13px var(--en);
+}
+.lb-bar button,
+.lb-x {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  background: transparent;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+.lb-x {
+  position: absolute;
+  top: calc(env(safe-area-inset-top, 0px) + 12px);
+  right: 12px;
+  font-size: 26px;
 }
 .music {
   position: fixed;

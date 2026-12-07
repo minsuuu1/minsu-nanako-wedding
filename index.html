@@ -10,7 +10,7 @@
       name="description"
       content="2027.03.01 · THE NANZAN HOUSE ｜ 結婚式のご案内 · 결혼식에 초대합니다"
     />
-    <meta name="theme-color" content="#FBF7EE" />
+    <meta name="theme-color" content="#FFF1A8" />
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23D2312B' d='M16 28 4.6 16.9C1 13.4 2.5 6.5 8.6 6.1c3.3-.2 5.6 1.8 7.4 4.3 1.8-2.5 4.1-4.5 7.4-4.3 6.1.4 7.6 7.3 4 10.8Z'/%3E%3C/svg%3E"
@@ -258,30 +258,14 @@
           <div class="sign">Minsu &amp; Nanako</div>
         </section>
 
-        <!-- STORY -->
-        <section id="story" class="story">
+        <!-- GALLERY -->
+        <section id="gallery" class="gallery">
           <div class="sec-h">
-            <h2>Our Story</h2>
-            <small data-i18n="s_story"></small>
+            <h2>Gallery</h2>
+            <small data-i18n="s_gallery"></small>
           </div>
-          <div class="row">
-            <div class="rail" id="rail"></div>
-            <div class="ctl">
-              <button type="button" id="prev" aria-label="Previous" data-i18n-aria="a_prev">
-                &lsaquo;</button
-              ><span id="cnt">1 / 1</span
-              ><button type="button" id="next" aria-label="Next" data-i18n-aria="a_next">
-                &rsaquo;
-              </button>
-            </div>
-            <div class="hint" data-i18n="hint"></div>
-            <h3 data-i18n="st1_h"></h3>
-            <p data-i18n="st1_p"></p>
-          </div>
-          <div class="row">
-            <h3 data-i18n="st2_h"></h3>
-            <p data-i18n="st2_p"></p>
-          </div>
+          <div class="grid" id="grid"></div>
+          <p class="hint" data-i18n="hint"></p>
         </section>
 
         <!-- WEDDING INFO -->
@@ -538,6 +522,21 @@
     >
       &#9834;
     </button>
+    <!-- 사진을 누르면 크게 보기 -->
+    <dialog class="lb" id="lb" aria-label="Gallery">
+      <div class="lb-rail" id="lbRail"></div>
+      <div class="lb-bar">
+        <button type="button" id="lbPrev" aria-label="Previous" data-i18n-aria="a_prev">
+          &lsaquo;</button
+        ><span id="lbCnt">1 / 1</span
+        ><button type="button" id="lbNext" aria-label="Next" data-i18n-aria="a_next">
+          &rsaquo;
+        </button>
+      </div>
+      <button type="button" class="lb-x" id="lbClose" aria-label="Close" data-i18n-aria="a_close">
+        &times;
+      </button>
+    </dialog>
     <script src="js/content.js"></script>
     <script src="js/main.js"></script>
   </body>

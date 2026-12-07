@@ -4,7 +4,7 @@
 
    1. WEDDING  결혼식 날짜·시간·링크  → 여기만 바꾸면 페이지 전체에 반영
    2. PHOTOS   자리가 정해진 사진 (메인, 프로필, 엔딩)
-   3. SLIDES   "Our Story" 슬라이드 사진 (추가·삭제·순서 변경 자유)
+   3. GALLERY  "Gallery" 사진 (추가·삭제·순서 변경 자유)
    4. ACCOUNTS 마음 전하실 곳 (한국어 화면 전용 계좌 안내)
    5. CONNECT  회신(RSVP)·방명록을 저장할 주소
    6. T        일본어(ja) / 한국어(ko) 문구
@@ -47,16 +47,17 @@ const PHOTOS = {
   ending: { src: "images/ending.jpg", pos: "50% 85%", alt: "MINSU & NANAKO" },
 };
 
-/* ===== 3. SLIDES ("Our Story" 사진) =====
+/* ===== 3. GALLERY ("Gallery" 사진) =====
    한 줄 = 사진 1장. 줄을 추가·삭제하거나 순서를 바꾸면 그대로 반영됩니다.
+   사진은 잘리지 않고 원래 비율 그대로, 2열 액자 형태로 보입니다. (누르면 크게 보기)
    (images/invite.jpg 는 현재 쓰이지 않지만 나중을 위해 남겨 두었습니다) */
-const SLIDES = [
-  { src: "images/s1.jpg", ja: "夕焼けの道を、ふたりで", ko: "해 질 무렵의 산책길" },
-  { src: "images/story1.jpg", ja: "韓服を着て、ふたりで歩いた日", ko: "한복 입고 둘이 걸었던 날" },
-  { src: "images/s5.jpg", ja: "手をつないで、一歩ずつ", ko: "손잡고, 한 걸음씩" },
-  { src: "images/s2.jpg", ja: "光の中を、並んで歩く", ko: "빛 속을 나란히 걷다" },
-  { src: "images/s3.jpg", ja: "東京タワーが灯る頃", ko: "도쿄타워에 불이 켜질 때" },
-  { src: "images/s4.jpg", ja: "笑いが止まらない夜", ko: "웃음이 멈추지 않던 밤" },
+const GALLERY = [
+  "images/s1.jpg",
+  "images/story1.jpg",
+  "images/s5.jpg",
+  "images/s2.jpg",
+  "images/s3.jpg",
+  "images/s4.jpg",
 ];
 
 /* ===== 4. ACCOUNTS (마음 전하실 곳 — 한국어 화면에만 표시) =====
@@ -78,7 +79,8 @@ const ACCOUNTS = [
    Google Apps Script 배포 후 받은 "웹 앱 URL"을 붙여 넣으세요. (설치 방법: docs/rsvp-setup.md)
    비어 있으면 "준비 중" 표시로 동작하고, 아무것도 저장되지 않습니다. */
 const CONNECT = {
-  endpoint: "https://script.google.com/macros/s/AKfycby4mbp6Rd66KLpQxyW11lx8N0KjbJOEl2VqfZCiBlPbdDzzvncDXAWW1UxFkcAhekQw/exec",
+  endpoint:
+    "https://script.google.com/macros/s/AKfycby4mbp6Rd66KLpQxyW11lx8N0KjbJOEl2VqfZCiBlPbdDzzvncDXAWW1UxFkcAhekQw/exec",
 };
 
 /* ===== MUSIC (배경 음악) =====
@@ -99,7 +101,7 @@ const T = {
   ja: {
     issue: "WEDDING ISSUE — SPRING 2027",
     s_inv: "ご挨拶",
-    s_story: "ふたりのこと",
+    s_gallery: "ふたりの写真",
     s_info: "当日のご案内",
     s_guest: "ゲストの皆さまへ",
     s_rsvp: "ご出欠のお返事",
@@ -108,11 +110,6 @@ const T = {
     inv_lead: "ふたりで過ごす時間が、いつの間にか、いちばん心地いい場所になりました。",
     inv_body:
       "日本と韓国、ちがう場所で育ったふたりが、これから一緒に歩いていくことになりました。春のはじまりの一日、大切な皆さまと笑顔で過ごせたら嬉しいです。かしこまらず、気軽に遊びに来てください。",
-    st1_h: "出会って、少しずつ",
-    st1_p:
-      "ここに、ふたりの出会いのエピソードを入れます。初めて話した日のこと、最初のデートのことなど。",
-    st2_h: "これから",
-    st2_p: "ここに、プロポーズや結婚を決めた時のことを入れます。短い一言でも大丈夫です。",
     l_date: "日にち",
     v_date: "{year}年{month}月{day}日（{weekday}）",
     l_time: "時間",
@@ -197,7 +194,7 @@ const T = {
     m3: "大切な皆さまに、ぜひ来てほしくて。",
     intro_t: "結婚します",
     intro_cue: "下にスクロールして、招待状を開く",
-    hint: "横にスワイプして、写真をもっと見る",
+    hint: "写真をタップすると、大きく見られます",
     p1_role: "新郎",
     p1_nm: "チョン・ミンス",
     p1_bio: "韓国出身。ここにひとこと紹介が入ります。",
@@ -211,6 +208,7 @@ const T = {
     a_illust: "新郎新婦のイラスト",
     a_prev: "前の写真",
     a_next: "次の写真",
+    a_close: "閉じる",
     a_music: "BGM（音楽）",
     a_minus: "人数 −1",
     a_plus: "人数 ＋1",
@@ -218,7 +216,7 @@ const T = {
   ko: {
     issue: "WEDDING ISSUE — SPRING 2027",
     s_inv: "초대의 말",
-    s_story: "우리 이야기",
+    s_gallery: "우리의 사진",
     s_info: "예식 안내",
     s_guest: "하객 여러분께",
     s_rsvp: "참석 여부 회신",
@@ -227,11 +225,6 @@ const T = {
     inv_lead: "함께 있는 시간이 어느새 가장 편안한 곳이 되었어요.",
     inv_body:
       "한국과 일본, 서로 다른 곳에서 자란 두 사람이 이제 같은 길을 걸어가려고 해요. 봄이 시작되는 날, 소중한 분들과 웃으며 보내고 싶습니다. 편한 마음으로 놀러 와 주세요.",
-    st1_h: "조금씩, 천천히",
-    st1_p:
-      "여기에 두 사람이 만난 이야기를 넣을 거예요. 처음 말을 나눈 날, 첫 데이트 같은 이야기요.",
-    st2_h: "그리고 이제",
-    st2_p: "여기에 프러포즈나 결혼을 결심한 순간을 넣을 거예요. 한두 줄이면 충분해요.",
     l_date: "날짜",
     v_date: "{year}년 {month}월 {day}일 ({weekday})",
     l_time: "시간",
@@ -320,7 +313,7 @@ const T = {
     m3: "소중한 분들이 꼭 와 주셨으면 해서요.",
     intro_t: "결혼합니다",
     intro_cue: "아래로 스크롤해서 초대장 열기",
-    hint: "옆으로 넘겨서 사진 더 보기",
+    hint: "사진을 누르면 크게 볼 수 있어요",
     p1_role: "신랑",
     p1_nm: "정민수",
     p1_bio: "한국 출신. 여기에 한 줄 소개가 들어가요.",
@@ -333,6 +326,7 @@ const T = {
     a_illust: "신랑 신부 일러스트",
     a_prev: "이전 사진",
     a_next: "다음 사진",
+    a_close: "닫기",
     a_music: "배경 음악",
     a_minus: "인원 줄이기",
     a_plus: "인원 늘리기",
