@@ -10,6 +10,8 @@ A bilingual wedding invitation website for Minsu &amp; Nanako.
 | `css/style.css` | 디자인 (색, 글꼴, 레이아웃) |
 | `js/main.js` | 동작 (언어 전환, 슬라이드, 카운트다운, RSVP) |
 | `images/` | 사진 파일 |
+| `gas/Code.gs` | 회신·방명록 저장 코드 (Google Apps Script에 붙여 넣어 사용) |
+| `docs/rsvp-setup.md` | 회신 저장 설정 방법 |
 
 ## 자주 하는 수정
 
@@ -17,6 +19,8 @@ A bilingual wedding invitation website for Minsu &amp; Nanako.
 - **날짜·시간 변경**: `js/content.js` 맨 위 `WEDDING` (문구 속 `{ceremony}` 같은 표시가 자동으로 바뀜)
 - **슬라이드 사진 추가·삭제**: 사진을 `images/`에 넣고 `SLIDES`에 한 줄 추가 (삭제는 줄 삭제)
 - **메인·프로필·엔딩 사진 교체**: `PHOTOS`의 파일 이름 변경
+- **계좌 안내 (한국어 화면 전용)**: `ACCOUNTS` (⚠ 공개 저장소이므로 누구나 볼 수 있음)
+- **회신 저장 연결**: `CONNECT.endpoint` → [docs/rsvp-setup.md](docs/rsvp-setup.md)
 
 ## 확인 방법
 
