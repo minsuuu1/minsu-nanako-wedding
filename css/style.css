@@ -627,10 +627,11 @@ section {
   break-inside: avoid;
   transition: transform 0.25s;
 }
-/* 목록의 마지막 사진은 맨 아래에 가로 전체로 (마무리 사진) */
+/* 목록의 마지막 사진은 맨 아래 가운데에 (마무리 사진) */
 .frame:last-child:not(:first-child) {
   column-span: all;
-  margin: 4px 0 0;
+  width: 66%; /* 마지막 사진 크기 (100% = 가로 전체) */
+  margin: 8px auto 0;
 }
 .frame img {
   display: block;
