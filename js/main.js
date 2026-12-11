@@ -64,6 +64,13 @@ document.querySelectorAll("[data-photo]").forEach((f) => {
 // "Gallery" 사진 (2열 액자) + 크게 보기용 사진
 const grid = document.getElementById("grid"),
   lbRail = document.getElementById("lbRail");
+// 마가렛(데이지) 일러스트: 꽃잎 8장 + 노란 가운데
+const DAISY =
+  '<svg viewBox="-12 -12 24 24">' +
+  [0, 45, 90, 135, 180, 225, 270, 315]
+    .map((r) => '<ellipse class="pt" rx="2.7" ry="5.4" cy="-5.6" transform="rotate(' + r + ')"/>')
+    .join("") +
+  '<circle class="ct" r="3.3"/></svg>';
 GALLERY.forEach((src, i) => {
   const b = document.createElement("button");
   b.type = "button";
@@ -71,6 +78,14 @@ GALLERY.forEach((src, i) => {
   b.innerHTML = '<img alt="MINSU &amp; NANAKO" loading="lazy">';
   b.firstChild.src = src;
   b.onclick = () => openLightbox(i);
+  // 마지막 사진(마무리 사진)에는 흔들리는 마가렛 꽃을 붙임
+  if (i === GALLERY.length - 1 && i > 0)
+    ["d1", "d2", "d3"].forEach((c) =>
+      b.insertAdjacentHTML(
+        "beforeend",
+        '<span class="daisy ' + c + '" aria-hidden="true">' + DAISY + "</span>",
+      ),
+    );
   grid.appendChild(b);
   const s = document.createElement("div");
   s.className = "lb-slide";

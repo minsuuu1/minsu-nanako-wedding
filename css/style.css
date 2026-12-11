@@ -633,6 +633,75 @@ section {
   width: 66%; /* 마지막 사진 크기 (100% = 가로 전체) */
   margin: 8px auto 0;
 }
+/* 마지막 사진의 마가렛 꽃 (천천히 살랑살랑) */
+.frame {
+  position: relative;
+}
+.daisy {
+  position: absolute;
+  pointer-events: none;
+  animation: sway 3.2s ease-in-out infinite alternate;
+}
+.daisy svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: spin 14s linear infinite;
+}
+.daisy .pt {
+  fill: #fff;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+}
+.daisy .ct {
+  fill: #f2c14e;
+  stroke: var(--ink);
+  stroke-width: 0.7;
+}
+.d1 {
+  width: 64px;
+  height: 64px;
+  left: -26px;
+  top: -24px;
+}
+.d2 {
+  width: 40px;
+  height: 40px;
+  left: 26px;
+  top: -30px;
+  animation-delay: -1.2s;
+}
+.d3 {
+  width: 52px;
+  height: 52px;
+  right: -22px;
+  bottom: -20px;
+  animation-delay: -2.1s;
+}
+.d3 svg {
+  animation-direction: reverse;
+}
+@keyframes sway {
+  from {
+    transform: rotate(-10deg) translateY(0);
+  }
+  to {
+    transform: rotate(10deg) translateY(-3px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.gal-end {
+  margin: 26px 0 0;
+  text-align: center;
+  font-weight: 700;
+  font-size: 17px;
+  color: var(--red);
+}
 .frame img {
   display: block;
   width: 100%;
@@ -657,8 +726,11 @@ html:has(.lb[open]) {
   margin: 0;
   padding: 0;
   border: 0;
-  background: rgba(18, 16, 14, 0.94);
-  color: #fff;
+  background: rgba(255, 241, 168, 0.9);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  color: var(--ink);
+  outline: none;
 }
 .lb::backdrop {
   background: transparent;
@@ -669,6 +741,14 @@ html:has(.lb[open]) {
 @keyframes lbIn {
   from {
     opacity: 0;
+  }
+}
+.lb[open] .lb-slide img {
+  animation: lbImg 0.25s ease-out;
+}
+@keyframes lbImg {
+  from {
+    transform: scale(0.94);
   }
 }
 .lb-rail {
@@ -691,9 +771,13 @@ html:has(.lb[open]) {
   scroll-snap-stop: always;
 }
 .lb-slide img {
-  max-width: 100%;
-  max-height: 100%;
+  /* 크게 보기 사진 크기: 화면의 가로 84% · 세로 68% 이내 */
+  max-width: min(84vw, 520px);
+  max-height: 68vh;
+  max-height: 68svh;
   object-fit: contain;
+  border: 7px solid #fff;
+  box-shadow: 0 10px 30px rgba(38, 35, 31, 0.25);
 }
 .lb-bar {
   position: absolute;
@@ -711,9 +795,9 @@ html:has(.lb[open]) {
   width: 42px;
   height: 42px;
   border-radius: 50%;
-  border: 1.5px solid rgba(255, 255, 255, 0.7);
+  border: 1.5px solid var(--ink);
   background: transparent;
-  color: #fff;
+  color: var(--ink);
   font-size: 22px;
   line-height: 1;
   cursor: pointer;
