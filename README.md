@@ -20,7 +20,6 @@ A bilingual wedding invitation website for Minsu &amp; Nanako.
 - **갤러리 사진 추가·삭제**: 사진을 `images/`에 넣고 `GALLERY`에 한 줄 추가 (삭제는 줄 삭제)
 - **배경색 변경**: `css/style.css` 맨 위 `--paper`
 - **메인·프로필·엔딩 사진 교체**: `PHOTOS`의 파일 이름 변경
-- **계좌 안내 (한국어 화면 전용)**: `ACCOUNTS` (⚠ 공개 저장소이므로 누구나 볼 수 있음)
 - **회신 저장 연결**: `CONNECT.endpoint` → [docs/rsvp-setup.md](docs/rsvp-setup.md)
 
 ## 확인 방법

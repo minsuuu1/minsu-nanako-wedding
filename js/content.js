@@ -5,9 +5,8 @@
    1. WEDDING  결혼식 날짜·시간·링크  → 여기만 바꾸면 페이지 전체에 반영
    2. PHOTOS   자리가 정해진 사진 (메인, 프로필, 엔딩)
    3. GALLERY  "Gallery" 사진 (추가·삭제·순서 변경 자유)
-   4. ACCOUNTS 마음 전하실 곳 (한국어 화면 전용 계좌 안내)
-   5. CONNECT  회신(RSVP)·방명록을 저장할 주소
-   6. T        일본어(ja) / 한국어(ko) 문구
+   4. CONNECT  회신(RSVP)·방명록을 저장할 주소
+   5. T        일본어(ja) / 한국어(ko) 문구
 
    문구 안의 {ceremony} 같은 표시는 WEDDING의 값으로 자동 치환됩니다.
    사용할 수 있는 표시: {year} {month} {day} {weekday} {date} {weekdayEn}
@@ -50,32 +49,21 @@ const PHOTOS = {
 /* ===== 3. GALLERY ("Gallery" 사진) =====
    한 줄 = 사진 1장. 줄을 추가·삭제하거나 순서를 바꾸면 그대로 반영됩니다.
    사진은 잘리지 않고 원래 비율 그대로, 2열 액자 형태로 보입니다. (누르면 크게 보기)
+   목록의 마지막 사진은 맨 아래에 가로 전체 크기로 크게 보입니다.
    (images/invite.jpg 는 현재 쓰이지 않지만 나중을 위해 남겨 두었습니다) */
 const GALLERY = [
   "images/s1.jpg",
   "images/story1.jpg",
-  "images/s5.jpg",
   "images/s2.jpg",
   "images/s3.jpg",
   "images/s4.jpg",
+  "images/s6.jpg",
+  "images/s7.jpg",
+  "images/s8.jpg",
+  "images/s5.jpg", // 마지막
 ];
 
-/* ===== 4. ACCOUNTS (마음 전하실 곳 — 한국어 화면에만 표시) =====
-   ⚠ GitHub Pages 저장소는 공개되므로, 여기에 적은 계좌번호는 누구나 볼 수 있습니다.
-   number를 ""로 두면 "입력 예정"으로 표시되고 복사 버튼이 비활성화됩니다.
-   한 그룹에 여러 계좌를 넣으려면 items 안에 { ... } 줄을 추가하세요. */
-const ACCOUNTS = [
-  {
-    title: "신랑 측에게",
-    items: [{ who: "신랑 정민수", bank: "", number: "", holder: "" }],
-  },
-  {
-    title: "신부 측에게",
-    items: [{ who: "신부 나나코", bank: "", number: "", holder: "" }],
-  },
-];
-
-/* ===== 5. CONNECT (회신·방명록 저장 주소) =====
+/* ===== 4. CONNECT (회신·방명록 저장 주소) =====
    Google Apps Script 배포 후 받은 "웹 앱 URL"을 붙여 넣으세요. (설치 방법: docs/rsvp-setup.md)
    비어 있으면 "준비 중" 표시로 동작하고, 아무것도 저장되지 않습니다. */
 const CONNECT = {
@@ -95,7 +83,7 @@ const MUSIC = {
     'Music: "Night in Venice" by Kevin MacLeod (<a href="https://incompetech.com" target="_blank" rel="noopener">incompetech.com</a>) · Licensed under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>',
 };
 
-/* ===== 6. TEXT — 일본어(ja)와 한국어(ko)는 직역이 아니라 각각 자연스럽게 쓴 문장입니다.
+/* ===== 5. TEXT — 일본어(ja)와 한국어(ko)는 직역이 아니라 각각 자연스럽게 쓴 문장입니다.
    두 언어에 같은 이름(키)이 있어야 합니다. 줄바꿈은 \n ===== */
 const T = {
   ja: {
@@ -125,17 +113,15 @@ const T = {
     t2: "挙式（〜{ceremonyEnd}）",
     t3: "披露宴・歓談（{partyEnd}まで）",
     l_dress: "服装",
-    v_dress:
-      "平服で大丈夫です。普段より少しだけおしゃれして来てください。韓服での参加も大歓迎です。",
+    v_dress: "楽な服装でも大丈夫です。普段より少しだけおしゃれして来てください。",
     l_gift: "お祝いについて",
-    v_gift: "お気持ちだけで十分です。皆さまに来ていただけることが何よりの贈り物です。",
+    v_gift: "お祝いのお気持ちは、当日ありがたく頂戴いたします。",
     l_stay: "宿泊・移動",
     v_stay: "遠方からお越しの方向けに、近くのホテルなどを後日ご案内します。",
     g_note: "アレルギーや同伴される方については、下のお返事フォームでお知らせください。",
     // --- RSVP
     rsvp_lead: "お手数ですが、下のフォームからお返事をお願いします。",
-    f_name: "お名前（代表者）",
-    f_name_hint: "ご家族やお連れさまと一緒に来られる場合は、代表の方がまとめてお返事ください。",
+    f_name: "お名前",
     f_side: "どちらのゲストですか？",
     side_g: "新郎（ミンス）側",
     side_b: "新婦（ななこ）側",
@@ -145,7 +131,7 @@ const T = {
     f_adults: "大人",
     f_kids: "お子さま",
     f_comp: "一緒に来られる方のお名前",
-    f_comp_hint: "代表者以外の方のお名前を、1行におひとりずつお書きください。",
+    f_comp_hint: "一緒に来られる方のお名前を、1行におひとりずつお書きください。",
     f_diet: "アレルギー・お食事のご要望（任意）",
     f_diet_ph: "例：えび・かにアレルギー、ベジタリアン",
     f_contact: "連絡先（任意）",
@@ -241,22 +227,16 @@ const T = {
     t2: "예식 (~{ceremonyEnd})",
     t3: "피로연 및 식사 ({partyEnd}까지)",
     l_dress: "복장",
-    v_dress: "편한 복장이면 충분해요. 평소보다 조금만 멋을 내고 오세요. 한복을 입고 오셔도 좋아요.",
+    v_dress: "편한 복장이어도 좋아요. 평소보다 조금만 멋을 내고 오세요.",
     l_gift: "축하의 마음",
-    v_gift: "마음만으로 충분합니다. 와 주시는 것이 가장 큰 선물이에요.",
+    v_gift: "축하의 마음은 당일 감사한 마음으로 예쁘게 받겠습니다.",
     l_stay: "숙소·이동",
     v_stay: "멀리서 오시는 분들을 위해 근처 숙소 등을 추후 안내해 드릴게요.",
     g_note: "알레르기나 함께 오시는 분은 아래 회신 양식에서 알려 주세요.",
     // --- Gift (한국어 화면 전용)
-    s_gift: "마음 전하실 곳",
-    gift_lead: "축하의 마음을 전하고 싶으신 분들을 위해 계좌번호를 안내해 드려요.",
-    gift_copy: "복사",
-    gift_copied: "복사했어요",
-    gift_tbd: "계좌 정보 입력 예정",
     // --- RSVP
     rsvp_lead: "번거로우시겠지만 아래에서 회신 부탁드려요.",
-    f_name: "성함 (대표자)",
-    f_name_hint: "가족이나 일행과 함께 오시는 경우, 대표 한 분이 모아서 회신해 주세요.",
+    f_name: "성함",
     f_side: "어느 쪽 하객이신가요?",
     side_g: "신랑(민수) 측",
     side_b: "신부(나나코) 측",
@@ -266,8 +246,7 @@ const T = {
     f_adults: "성인",
     f_kids: "어린이",
     f_comp: "함께 오시는 분 성함",
-    f_comp_hint:
-      "대표자 외에 함께 오시는 분의 성함을 적어 주세요. 여러 분이면 줄을 바꿔 적어 주세요.",
+    f_comp_hint: "함께 오시는 분의 성함을 적어 주세요. 여러 분이면 줄을 바꿔 적어 주세요.",
     f_diet: "알레르기·식사 관련 요청 (선택)",
     f_diet_ph: "예: 새우·게 알레르기, 채식",
     f_contact: "연락처 (선택)",
