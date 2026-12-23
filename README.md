@@ -13,6 +13,13 @@ A bilingual wedding invitation website for Minsu &amp; Nanako.
 | `gas/Code.gs` | 회신·방명록 저장 코드 (Google Apps Script에 붙여 넣어 사용) |
 | `docs/rsvp-setup.md` | 회신 저장 설정 방법 |
 
+## 링크 두 가지
+
+- 기본: `https://minsuuu1.github.io/minsu-nanako-wedding/`
+- 계좌 안내 포함 (한국어 화면에서만 보임): `.../minsu-nanako-wedding/kr/`
+  - 계좌 정보: `kr/accounts.js` (⚠ 공개 저장소이므로 누구나 볼 수 있음)
+  - `kr/index.html` 은 자동 생성 파일입니다. `index.html` 을 고친 뒤 `node tools/make-kr.js` 를 실행하세요.
+
 ## 자주 하는 수정
 
 - **문구 수정**: `js/content.js` 아래쪽의 `T` → `ja`(일본어) / `ko`(한국어)
