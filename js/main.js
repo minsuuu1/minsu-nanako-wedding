@@ -157,7 +157,9 @@ let saved = null;
 try {
   saved = localStorage.getItem("lang");
 } catch (e) {}
-setLang(saved || ((navigator.language || "").startsWith("ko") ? "ko" : "ja"));
+// /kr/ 주소(계좌 안내용)는 항상 한국어 화면으로 시작
+const forceLang = typeof ACCOUNTS !== "undefined" ? "ko" : null;
+setLang(forceLang || saved || ((navigator.language || "").startsWith("ko") ? "ko" : "ja"));
 document.documentElement.classList.remove("i18n-wait");
 
 /* ===== 4. 카운트다운 (예식 시작 시각, 일본 시간 기준) ===== */
@@ -355,6 +357,7 @@ document.getElementById("gift").hidden = !ACCTS.length;
 ACCTS.forEach((group) => {
   const det = document.createElement("details");
   det.className = "acct";
+  det.open = true; // 처음부터 펼친 상태
   const sum = document.createElement("summary");
   sum.textContent = group.title;
   const ul = document.createElement("ul");

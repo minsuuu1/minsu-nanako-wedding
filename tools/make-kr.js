@@ -23,12 +23,12 @@ const steps = [
     'content="https://minsuuu1.github.io/minsu-nanako-wedding/kr/"',
   ],
   [
-    '<script src="js/main.js"></script>',
-    '<script src="kr/accounts.js"></script>\n    <script src="js/main.js"></script>',
+    /<script src="js\/main\.js[^"]*"><\/script>/,
+    (m) => '<script src="kr/accounts.js?v=20261223"></script>\n    ' + m,
   ],
 ];
 for (const [from, to] of steps) {
-  if (!html.includes(from)) throw new Error("index.html 에서 찾을 수 없음: " + from);
+  if (typeof from === "string" ? !html.includes(from) : !from.test(html)) throw new Error("index.html 에서 찾을 수 없음: " + from);
   html = html.replace(from, to);
 }
 fs.writeFileSync(path.join(root, "kr", "index.html"), html);

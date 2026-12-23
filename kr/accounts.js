@@ -11,6 +11,6 @@
 const ACCOUNTS = [
   {
     title: "신랑 측",
-    items: [{ who: "신랑 아버지", bank: "농협", number: "817064-52-125021", holder: "정재섭" }],
+    items: [{ who: "정재섭", bank: "농협", number: "817064-52-125021", holder: "" }],
   },
 ];
