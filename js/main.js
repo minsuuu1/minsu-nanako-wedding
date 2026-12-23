@@ -328,7 +328,72 @@ const today = () => {
   return d.getFullYear() + "." + pad2(d.getMonth() + 1) + "." + pad2(d.getDate());
 };
 
-/* ===== 9. RSVP (참석 여부 회신) ===== */
+/* ===== 9. 마음 전하실 곳 (/kr/ 주소 전용 · 한국어 화면에서만, 계좌 복사) =====
+   계좌 정보(ACCOUNTS)는 kr/accounts.js 에만 있고, 기본 주소에서는 이 칸이 나타나지 않습니다. */
+async function copyText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch (e) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:0;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+      ok = document.execCommand("copy");
+    } catch (_) {}
+    ta.remove();
+    return ok;
+  }
+}
+const accountsEl = document.getElementById("accounts");
+const ACCTS = typeof ACCOUNTS !== "undefined" ? ACCOUNTS : [];
+document.getElementById("gift").hidden = !ACCTS.length;
+ACCTS.forEach((group) => {
+  const det = document.createElement("details");
+  det.className = "acct";
+  const sum = document.createElement("summary");
+  sum.textContent = group.title;
+  const ul = document.createElement("ul");
+  group.items.forEach((it) => {
+    const li = document.createElement("li");
+    const info = document.createElement("div");
+    const who = document.createElement("span");
+    who.className = "who";
+    who.textContent = it.who || "";
+    const num = document.createElement("span");
+    num.className = "num";
+    if (it.number) num.textContent = [it.bank, it.number].filter(Boolean).join(" ");
+    else say(num, "gift_tbd");
+    info.append(who, num);
+    if (it.holder) {
+      const h = document.createElement("span");
+      h.className = "who";
+      h.textContent = "예금주 " + it.holder;
+      info.append(h);
+    }
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "copy";
+    say(btn, "gift_copy");
+    btn.disabled = !it.number;
+    btn.addEventListener("click", async () => {
+      if (await copyText([it.bank, it.number].filter(Boolean).join(" "))) {
+        say(btn, "gift_copied");
+        setTimeout(() => say(btn, "gift_copy"), 1800);
+      }
+    });
+    li.append(info, btn);
+    ul.appendChild(li);
+  });
+  det.append(sum, ul);
+  accountsEl.appendChild(det);
+});
+
+/* ===== 10. RSVP (참석 여부 회신) ===== */
 const form = document.getElementById("rsvpForm"),
   err = document.getElementById("err"),
   sendBtn = form.querySelector('button[type="submit"]'),
@@ -435,7 +500,7 @@ form.addEventListener("submit", async (e) => {
   showThanks(data, saved);
 });
 
-/* ===== 10. 방명록 (익명, 두 언어 공용) ===== */
+/* ===== 11. 방명록 (익명, 두 언어 공용) ===== */
 const gbForm = document.getElementById("gbForm"),
   gbText = document.getElementById("gbText"),
   gbCount = document.getElementById("gbCount"),
