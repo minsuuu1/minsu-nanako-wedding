@@ -18,10 +18,10 @@ const WEDDING = {
   year: 2027,
   month: 3,
   day: 1, // 요일은 날짜에서 자동 계산됩니다
-  reception: "11:30", // 受付 / 접수
+  reception: "10:30", // 受付 / 접수
   ceremony: "12:00", // 挙式 / 예식 (카운트다운 기준 시각, 일본 시간)
   ceremonyEnd: "12:30",
-  partyEnd: "14:00",
+  partyEnd: "14:30",
 
   // "Guest Information" 일정표: [시각, 문구 키(T 안의 이름)]
   schedule: [
