@@ -597,6 +597,17 @@ section {
   color: var(--mute);
   margin: 6px 0 0;
 }
+/* 일본어 신랑·신부 코멘트: 지정한 줄바꿈 그대로 (좁은 화면에서는 글자를 조금 작게) */
+:lang(ja) .profiles {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  margin-left: -12px;
+  margin-right: -12px;
+}
+:lang(ja) .pf p {
+  white-space: pre;
+  /* 가장 긴 줄(14글자)이 칸 안에 들어가도록 화면 폭에 맞춰 크기 조절 (최대 13px) */
+  font-size: min(13px, calc((100vw - 40px) / 28.5));
+}
 .empty {
   aspect-ratio: 4/5;
   display: grid;
