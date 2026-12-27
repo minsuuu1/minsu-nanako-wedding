@@ -53,9 +53,9 @@ body {
 :lang(ko) :is(h1, h2, h3, .lead, .msg p, .gal-end) {
   text-wrap: balance;
 }
-/* 일본어 안내(dd)는 문절 단위로만 줄바꿈 (예: 「約5分」이 「約5 / 分」으로 나뉘지 않게) */
+/* 일본어 문구는 문절 단위로만 줄바꿈 (예: 「約5分」이 「約5 / 分」으로 나뉘지 않게) */
 @supports (word-break: auto-phrase) {
-  :lang(ja) dd {
+  :lang(ja) [data-i18n] {
     word-break: auto-phrase;
   }
 }
@@ -553,6 +553,12 @@ section {
 .sec-h small {
   font: 500 12px var(--body);
   color: var(--mute);
+}
+/* 일본어 부제목: 지정한 줄바꿈 그대로, 큰 제목 옆에서 글자 단위로 쪼개지지 않게 */
+:lang(ja) .sec-h small {
+  flex-shrink: 0;
+  white-space: pre;
+  line-height: 1.5;
 }
 .lead {
   font-size: 17px;
