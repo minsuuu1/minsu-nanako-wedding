@@ -53,6 +53,12 @@ body {
 :lang(ko) :is(h1, h2, h3, .lead, .msg p, .gal-end) {
   text-wrap: balance;
 }
+/* 일본어 안내(dd)는 문절 단위로만 줄바꿈 (예: 「約5分」이 「約5 / 分」으로 나뉘지 않게) */
+@supports (word-break: auto-phrase) {
+  :lang(ja) dd {
+    word-break: auto-phrase;
+  }
+}
 @supports (word-break: auto-phrase) {
   :lang(ja) :is(h1, h2, h3, .lead, .msg p, .gal-end) {
     word-break: auto-phrase;
